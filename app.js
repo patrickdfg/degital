@@ -41,9 +41,10 @@
   function fmtTime12(hm) { var t = t12(hm); return t.ap + " " + t.time; }
   function rangeLabel(start, end) {
     var a = t12(start), b = t12(end);
-    return a.ap === b.ap
-      ? a.ap + " " + a.time + " ~ " + b.time
-      : a.ap + " " + a.time + " ~ " + b.ap + " " + b.time;
+    if (a.ap === b.ap) return a.ap + " " + a.time + " ~ " + b.time;
+    // 오전 수업이 정오(12:00)에 끝나는 경우는 같은 오전으로 읽히게
+    if (a.ap === "오전" && end === "12:00") return "오전 " + a.time + " ~ " + b.time;
+    return a.ap + " " + a.time + " ~ " + b.ap + " " + b.time;
   }
   function addMin(hm, add) { return formatHM(mins(hm) + add); }
   function hoursOf(start, end) { return Math.round((mins(end) - mins(start)) / 60); }
