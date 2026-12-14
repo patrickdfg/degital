@@ -213,7 +213,14 @@ ul { padding: 0; list-style: none; }
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
   padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
 }
-.week-card-off { background: #f9fafc; border-style: dashed; box-shadow: none; }
+.week-card-off {
+  grid-column: 1 / -1;
+  flex-direction: row; align-items: center; gap: 16px;
+  background: #f9fafc; border-style: dashed; box-shadow: none; padding: 14px 18px;
+}
+.week-card-off .week-card-top { flex: 0 0 auto; gap: 8px; }
+.week-card-off .week-time-off { font-size: 15px; flex: 0 0 auto; }
+.week-card-off .week-meta { margin-left: auto; text-align: right; }
 .week-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .week-name { font-size: 15px; font-weight: 800; color: var(--navy); }
 .week-time { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
