@@ -322,14 +322,20 @@
       .replace(/\r?\n/g, "\\n");
   }
   function icsFold(line) {
-    if (line.length <= 74) return line;
-    var out = line.slice(0, 74);
-    var rest = line.slice(74);
-    while (rest.length > 73) {
-      out += "\r\n " + rest.slice(0, 73);
-      rest = rest.slice(73);
-    }
-    return out + "\r\n " + rest;
+    var enc = new TextEncoder();
+    var parts = [];
+    var cur = "";
+    var limit = 73;  // 첫 줄 75옥텟 − CRLF 여유
+    Array.from(line).forEach(function (ch) {
+      if (enc.encode(cur + ch).length > limit) {
+        parts.push(cur);
+        cur = "";
+        limit = 72;  // 이어지는 줄은 앞의 공백 1옥텟을 더 씀
+      }
+      cur += ch;
+    });
+    parts.push(cur);
+    return parts.join("\r\n ");
   }
 
   function icsOf(r) {
@@ -352,7 +358,7 @@
       "END:VTIMEZONE",
       "BEGIN:VEVENT",
       "UID:" + r.id + "@patrickdfg.github.io",
-      "DTSTAMP:" + utcStamp(r.date, r.start),
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""),
       "DTSTART;TZID=Asia/Seoul:" + local(r.start),
       "DTEND;TZID=Asia/Seoul:" + local(r.end),
       "SUMMARY:" + icsEscape(eventTitle(r)),
@@ -367,7 +373,7 @@
   }
 
   function downloadIcs(r) {
-    var blob = new Blob(["\ufeff" + icsOf(r)], { type: "text/calendar;charset=utf-8" });
+    var blob = new Blob([icsOf(r)], { type: "text/calendar;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
