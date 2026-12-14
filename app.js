@@ -37,7 +37,7 @@
     var d = dayOf(dow);
     return (d && d.slots) ? d.slots.slice() : [];
   }
-  function slotRange(slot) { return rangeLabel(slot.start, slot.end); }
+  function slotShort(slot) { return rangeShort(slot.start, slot.end); }
   function dayWindow(dow) {
     var d = dayOf(dow);
     if (!d) return null;
@@ -162,7 +162,7 @@
         var closed = !!s.closedReason;
         return '<li class="week-slot' + (closed ? " is-off" : "") + '">' +
           '<span class="week-slot-label">' + esc(s.label) + "</span>" +
-          '<span class="week-slot-time">' + esc(slotRange(s)) + "</span>" +
+          '<span class="week-slot-time">' + esc(slotShort(s)) + "</span>" +
           '<span class="week-slot-state">' + (closed ? esc(s.closedReason) : "예약 가능") + "</span>" +
         "</li>";
       }).join("") + "</ul>";
@@ -331,7 +331,7 @@
         ' aria-pressed="' + (st === "open" && state.selectedStart === s.start) + '"' +
         (st !== "open" ? " disabled" : "") + ">" +
         '<span class="slot-btn-label">' + esc(s.label) + "</span>" +
-        '<span class="slot-btn-time">' + esc(slotRange(s)) + "</span>" +
+        '<span class="slot-btn-time">' + esc(slotShort(s)) + "</span>" +
         '<span class="slot-btn-state">' + esc(stateLabelOf(st, s)) + "</span>" +
         "</button>";
     }).join("") : "") + "</div>";
@@ -353,15 +353,15 @@
     var label = slot ? slot.label : "";
 
     $("#selectedSlot").hidden = false;
-    $("#selectedSlotValue").textContent = label + " " + rangeLabel(start, end);
+    $("#selectedSlotValue").textContent = label + " (" + rangeShort(start, end) + ")";
     var conf = state.confirmedByDate[k];
     $("#selectedSlotSub").textContent = fmtLong(k) + " · " + hours + "시간 수업" +
       (conf ? " (이 날 오전·오후 중 예약된 시간은 [완료]로 표시됩니다.)" : "");
 
-    $("#dateLabel").value = fmtMid(k) + " " + label + " " + rangeLabel(start, end);
+    $("#dateLabel").value = fmtMid(k) + " " + label + " (" + rangeShort(start, end) + ")";
     $("#timeSlot").value = start + "~" + end;
     $("#dateLabel").classList.remove("invalid");
-    $("#calendarHint").textContent = fmtShort(k) + " " + label + " " + rangeLabel(start, end) + "로 선택되었습니다.";
+    $("#calendarHint").textContent = fmtShort(k) + " " + label + " (" + rangeShort(start, end) + ")로 선택되었습니다.";
     $("#calendarHint").classList.remove("is-error");
   }
 
