@@ -187,7 +187,7 @@
         label += " 예약 마감";
       } else {
         disabled = false;
-        inner += '<span class="day-slot">' + slot.start + "~" + slot.end + "</span>";
+        inner += '<span class="day-slot"><span class="ds-full">' + slot.start + "~" + slot.end + '</span><span class="ds-mini">' + slot.start + "</span></span>";
         label += " " + slot.start + "~" + slot.end + " 예약 가능";
         if (conf) classes += " has-confirmed";
       }
