@@ -232,9 +232,9 @@
 
   /* 슬롯 상태: open(예약 가능) · done(확정) · closed(학원 수업) · past(지난 시간) */
   function slotState(dateKey, slot) {
-    if (slot.closedReason) return "closed";
     if (overlapsConfirmed(dateKey, mins(slot.start), mins(slot.end))) return "done";
     if (overlapsBlocked(dateKey, mins(slot.start), mins(slot.end))) return "done";
+    if (slot.closedReason) return "closed";
     var d = parseKey(dateKey);
     if (d < state.today) return "past";
     if (d.getTime() === state.today.getTime() && mins(slot.start) <= nowMins()) return "past";
