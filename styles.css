@@ -415,7 +415,7 @@ ul { padding: 0; list-style: none; }
 .time-btn.is-selected .time-range { color: #fff; }
 .time-btn.is-selected .time-badge { background: #fff; color: var(--blue-dark); }
 .time-btn.is-closed, .time-btn.is-past { background: #f7f8fa; border-style: dashed; cursor: not-allowed; }
-.time-btn.is-closed .time-range, .time-btn.is-past .time-range { color: #b3becc; text-decoration: line-through; }
+.time-btn.is-closed .time-range, .time-btn.is-past .time-range { color: #8d99a8; text-decoration: line-through; }
 .time-btn.is-closed .time-badge { background: #fde8e6; color: var(--red); }
 
 /* 숫자 입력 + 단위 */
