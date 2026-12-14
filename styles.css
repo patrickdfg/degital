@@ -229,6 +229,18 @@ ul { padding: 0; list-style: none; }
 .week-time-sub { font-size: 16px; color: #2f4055; font-weight: 800; }
 .week-meta { font-size: 12.5px; color: var(--muted); }
 .week-confirmed { font-size: 12.5px; font-weight: 700; color: var(--teal); background: var(--teal-soft); border-radius: 9px; padding: 6px 10px; }
+.week-slots { list-style: none; display: grid; gap: 6px; margin: 2px 0 4px; }
+.week-slot {
+  display: flex; align-items: baseline; gap: 8px;
+  background: #f6f9fe; border: 1px solid #e3ebf7; border-radius: 10px; padding: 7px 10px;
+}
+.week-slot-label { font-size: 12px; font-weight: 800; color: var(--blue-dark); min-width: 26px; }
+.week-slot-time { font-size: 14.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+.week-slot-state { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--teal); }
+.week-slot.is-off { background: #f7f8fa; border-color: var(--line); }
+.week-slot.is-off .week-slot-label, .week-slot.is-off .week-slot-time { color: #98a4b3; }
+.week-slot.is-off .week-slot-time { text-decoration: line-through; }
+.week-slot.is-off .week-slot-state { color: var(--muted); }
 .week-card .btn { margin-top: auto; }
 
 /* ---------- 확정 일정 ---------- */
@@ -369,6 +381,40 @@ ul { padding: 0; list-style: none; }
 .timeslot-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
 .timeslot-note strong { color: var(--red); }
 
+/* 오전 / 오후 두 개의 큰 버튼 */
+.slot-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.slot-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 16px 10px 14px; min-height: 104px;
+  background: #fff; border: 1.5px solid var(--line-strong); border-radius: 14px;
+  font-family: inherit; cursor: pointer; text-align: center;
+  transition: border-color .12s, background .12s, box-shadow .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.slot-btn-label { font-size: 15px; font-weight: 800; color: var(--blue-dark); }
+.slot-btn-time { font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; white-space: nowrap; }
+.slot-btn-state {
+  margin-top: 4px; font-size: 11.5px; font-weight: 800; color: #fff;
+  background: var(--blue); border-radius: 999px; padding: 4px 12px;
+}
+.slot-btn:hover:not(:disabled) { border-color: #a9c5f5; background: #f8fbff; }
+.slot-btn.is-selected { border-color: var(--blue); background: var(--blue); box-shadow: 0 8px 18px rgba(29, 78, 216, .25); }
+.slot-btn.is-selected .slot-btn-label, .slot-btn.is-selected .slot-btn-time { color: #fff; }
+.slot-btn.is-selected .slot-btn-state { background: #fff; color: var(--blue-dark); }
+.slot-btn.is-done, .slot-btn.is-closed, .slot-btn.is-past {
+  background: #f5f6f8; border-style: dashed; border-color: #d7dde6; cursor: not-allowed;
+}
+.slot-btn.is-done .slot-btn-label, .slot-btn.is-done .slot-btn-time,
+.slot-btn.is-closed .slot-btn-label, .slot-btn.is-closed .slot-btn-time,
+.slot-btn.is-past .slot-btn-label, .slot-btn.is-past .slot-btn-time { color: #8d99a8; }
+.slot-btn.is-done .slot-btn-time, .slot-btn.is-closed .slot-btn-time, .slot-btn.is-past .slot-btn-time { text-decoration: line-through; }
+.slot-btn.is-done .slot-btn-state { background: #e5e9f0; color: #55627a; }
+.slot-btn.is-closed .slot-btn-state { background: #fde8e6; color: var(--red); }
+.slot-btn.is-past .slot-btn-state { background: #eef1f6; color: var(--muted); }
+@media (max-width: 380px) {
+  .slot-btn { padding: 13px 6px; min-height: 96px; }
+  .slot-btn-time { font-size: 13.5px; }
+}
 .timeslot-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 8px;

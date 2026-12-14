@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>경북도청 디지털배움터 시간표 · 수업 예약</title>
-<meta name="description" content="경북도청 디지털배움터 2시간 수업 시간표와 예약 안내. 원하는 날짜와 시간을 고르면 예약되고, 예약 후 Google 캘린더에 바로 추가할 수 있습니다. 수업은 문경 지역에서 진행합니다.">
+<meta name="description" content="경북도청 디지털배움터 2시간 수업 시간표와 예약 안내. 날마다 오전 10:00~12:00 또는 오후 12:30~2:30 중 하나를 골라 예약하고, Google 캘린더에 바로 담을 수 있습니다. 수업은 문경 지역에서 진행합니다.">
 <meta name="theme-color" content="#16324f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="경북도청 디지털배움터 시간표 · 수업 예약">
-<meta property="og:description" content="요일별 시간표 확인 → 날짜·시간 선택(2시간) → 예약 신청 → Google 캘린더 추가. 수업은 문경 지역에서 진행합니다.">
+<meta property="og:description" content="날짜별 오전·오후 두 시간 중 하나를 골라 예약 → Google 캘린더 추가. 수업은 문경 지역에서 진행합니다.">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%94%94%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
@@ -43,8 +43,7 @@
       <p class="hero-eyebrow">경상북도 AI·디지털배움터 · 회당 2시간 수업</p>
       <h1>경북도청 디지털배움터<br class="br-mobile"> 시간표 · 수업 예약</h1>
       <p class="hero-lead">
-        요일별 수업 시간표(회당 2시간)를 확인하고, 원하는 날짜와 시간을 골라 예약을 신청하세요.
-        접수한 예약은 Google 캘린더에 한 번에 담을 수 있습니다.
+        요일마다 오전·오후 두 시간 중 하나를 골라 예약하세요. 예약이 잡힌 시간은 [완료]로 보입니다.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#booking">예약 신청하기</a>
@@ -81,7 +80,7 @@
       <article class="info-card">
         <p class="info-label">수업 시간</p>
         <p class="info-value">회당 2시간</p>
-        <p class="info-sub">월·수·목·금 오전 10:00~12:00 · 오후 12:30~2:30 / 화 오전 10:00~12:00만 / 토 오후 2:00~4:00·3:00~5:00 / 일요일 휴무</p>
+        <p class="info-sub">월~토 오전 10:00~12:00 · 오후 12:30~2:30 (토요일 오후 2:00~4:00) / 화요일 오후·토요일 오전은 학원 수업 / 일요일 휴무</p>
       </article>
 
       <article class="info-card">
@@ -96,7 +95,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title" id="schedule-title">주간 시간표</h2>
-        <p class="section-desc">학원 수업 시간을 피해 잡은 요일별 출강 가능 시간입니다. 요일을 누르면 가장 가까운 날짜가 선택됩니다.</p>
+        <p class="section-desc">날마다 오전·오후 두 시간 중 하나를 고릅니다. 이미 예약이 잡힌 시간은 [완료]로 표시됩니다.</p>
       </div>
       <div class="section-tools">
         <button type="button" class="btn btn-ghost" id="shareSchedule">
@@ -126,7 +125,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title" id="booking-title">날짜 선택 · 예약 신청</h2>
-        <p class="section-desc">오늘부터 4주 안의 날짜를 고르면 그날의 출강 가능 시간이 나타납니다. 원하는 시간을 눌러 선택하세요. 수업은 모두 회당 2시간입니다.</p>
+        <p class="section-desc">날짜를 고르면 오전·오후 두 버튼이 나타납니다. 원하는 시간을 누르면 바로 신청서로 이동합니다.</p>
       </div>
     </div>
 
@@ -163,7 +162,7 @@
           </div>
           <p class="timeslot-sub" id="timeslotHint">달력에서 날짜를 먼저 선택해 주세요.</p>
           <div class="timeslot-grid" id="timeSlots" role="group" aria-label="수업 시간 선택"></div>
-          <p class="timeslot-note">‘오전/오후’는 그 요일의 출강 가능 시간입니다. 수업은 모두 회당 2시간이며, 학원 수업이 있는 시간대(화요일 오후·토요일 오전)는 비어 있습니다. 이미 예약이 확정된 시간과 겹치는 슬롯은 <strong>예약 마감</strong>으로 표시됩니다.</p>
+          <p class="timeslot-note">날마다 오전·오후 두 시간 중 하나를 고릅니다. 이미 예약이 잡힌 시간은 <strong>[완료]</strong>, 학원 수업이 있는 시간은 <strong>[학원 수업]</strong>으로 누를 수 없게 표시됩니다.</p>
         </div>
 
         <form id="bookingForm" novalidate autocomplete="on">
@@ -277,7 +276,7 @@
   <section class="wrap section section-guide" aria-labelledby="guide-title">
     <h2 class="section-title" id="guide-title">이용 안내</h2>
     <ul class="guide-list">
-      <li><strong>수업 시간</strong> 수업은 회당 2시간입니다. 요일별 오전·오후 출강 가능 시간 안에서 날짜와 시간을 고릅니다.</li>
+      <li><strong>수업 시간</strong> 월~토요일마다 오전 10:00~12:00, 오후 12:30~2:30(토요일 오후 2:00~4:00) 두 시간 중 하나를 고릅니다. 화요일 오후·토요일 오전은 학원 수업으로 예약할 수 없습니다.</li>
       <li><strong>수업 장소</strong> 수업은 문경 지역에서 진행합니다. 신청서에 희망하는 문경 내 기관·주소를 적어 주시면 협의해 안내드립니다.</li>
       <li><strong>일요일</strong> 일요일은 휴무이며 예약할 수 없습니다.</li>
       <li><strong>예약 확인</strong> 신청서를 보내면 학원 메일로 접수됩니다. 확인 연락 후 일정이 확정됩니다.</li>

@@ -39,52 +39,58 @@ window.SITE_CONFIG = {
   slotMinutes: 120,
   maxPeople: 30,
 
-  /* 요일별 출강 가능 시간표 (0=일요일 … 6=토요일). null 이면 휴무.
-     - am / pm: 그 요일 오전·오후 수업이 가능한 시간대 (안내 카드에 표시)
-     - slots: 고를 수 있는 수업 시작 시각 (모두 회당 2시간)
-     학원 수업 시간을 피해 잡은 시간표입니다. */
+  /* 요일별 시간표 (0=일요일 … 6=토요일). null 이면 수업 없음(일요일).
+     날마다 슬롯은 딱 두 개 — 오전(10:00~12:00)과 오후.
+     오후 시각은 평일 12:30~14:30, 토요일 14:00~16:00.
+     closedReason 이 있으면 그 시간은 학원 수업으로 예약할 수 없습니다(화요일 오후·토요일 오전). */
   schedule: {
     1: {
       label: "월요일",
-      am: { from: "10:00", to: "12:00" },
-      pm: { from: "12:30", to: "14:30" },
-      slots: ["10:00", "12:30"],
+      slots: [
+        { key: "am", label: "오전", start: "10:00", end: "12:00" },
+        { key: "pm", label: "오후", start: "12:30", end: "14:30" },
+      ],
     },
     2: {
       label: "화요일",
-      am: { from: "10:00", to: "12:00" },
-      pm: null,   // 화요일 오후는 학원 수업
-      slots: ["10:00"],
+      slots: [
+        { key: "am", label: "오전", start: "10:00", end: "12:00" },
+        { key: "pm", label: "오후", start: "12:30", end: "14:30", closedReason: "학원 수업" },
+      ],
     },
     3: {
       label: "수요일",
-      am: { from: "10:00", to: "12:00" },
-      pm: { from: "12:30", to: "14:30" },
-      slots: ["10:00", "12:30"],
+      slots: [
+        { key: "am", label: "오전", start: "10:00", end: "12:00" },
+        { key: "pm", label: "오후", start: "12:30", end: "14:30" },
+      ],
     },
     4: {
       label: "목요일",
-      am: { from: "10:00", to: "12:00" },
-      pm: { from: "12:30", to: "14:30" },
-      slots: ["10:00", "12:30"],
+      slots: [
+        { key: "am", label: "오전", start: "10:00", end: "12:00" },
+        { key: "pm", label: "오후", start: "12:30", end: "14:30" },
+      ],
     },
     5: {
       label: "금요일",
-      am: { from: "10:00", to: "12:00" },
-      pm: { from: "12:30", to: "14:30" },
-      slots: ["10:00", "12:30"],
+      slots: [
+        { key: "am", label: "오전", start: "10:00", end: "12:00" },
+        { key: "pm", label: "오후", start: "12:30", end: "14:30" },
+      ],
     },
     6: {
       label: "토요일",
-      am: null,   // 토요일 오전은 학원 수업
-      pm: { from: "14:00", to: "17:00" },
-      slots: ["14:00", "15:00"],
+      slots: [
+        { key: "am", label: "오전", start: "10:00", end: "12:00", closedReason: "학원 수업" },
+        { key: "pm", label: "오후", start: "14:00", end: "16:00" },
+      ],
     },
     0: null,
   },
 
   /* 확정된 예약 일정 — 달력·시간표에 '확정' 배지로 표시되고,
-     시간이 겹치는 슬롯은 '예약 마감'으로 비활성화됩니다.
+     시간이 겹치는 슬롯은 [완료]로 비활성화됩니다.
      date: YYYY-MM-DD, start/end: HH:MM */
   confirmedBookings: [
     {
