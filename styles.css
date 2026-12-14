@@ -533,6 +533,8 @@ ul { padding: 0; list-style: none; }
   .week-slot-time { font-size: 12.5px; }
   .week-slot-state { display: none; }
   .week-slot.is-off .week-slot-state { display: inline; font-size: 10px; }
+  .week-slot.is-off .week-slot-time { display: none; }
+  .week-slot.is-off .week-slot-label { min-width: auto; }
   .week-time { font-size: 16px; }
   .week-meta { font-size: 11.5px; }
   .week-card .btn { min-height: 42px; font-size: 13.5px; }
