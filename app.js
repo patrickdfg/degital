@@ -21,6 +21,7 @@
   function nowMins() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
   function fmtMonthDay(k) { var d = parseKey(k); return (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
   function fmtShort(k) { var d = parseKey(k); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + WD[d.getDay()] + ")"; }
+  function fmtMid(k) { var d = parseKey(k); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WD[d.getDay()] + ")"; }
   function fmtLong(k) {
     var d = parseKey(k);
     return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WD[d.getDay()] + ")";
@@ -376,7 +377,7 @@
       ? "이 날은 " + conf.map(function (b) { return rangeLabel(b.start, b.end); }).join(", ") + "에 확정된 수업이 있습니다. 선택한 시간은 " + hours + " 수업입니다."
       : hours + " 수업 · 신청서에 자동으로 들어갑니다.";
 
-    $("#dateLabel").value = fmtLong(k) + " " + rangeLabel(start, end);
+    $("#dateLabel").value = fmtMid(k) + " " + rangeLabel(start, end);
     $("#timeSlot").value = start + "~" + end;
     $("#dateLabel").classList.remove("invalid");
     $("#calendarHint").textContent = fmtShort(k) + " " + rangeLabel(start, end) + " (" + hours + ")으로 선택되었습니다.";
