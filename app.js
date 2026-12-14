@@ -30,7 +30,21 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function slotOf(dow) { return cfg.schedule[dow] || null; }
+  function dayOf(dow) { return cfg.schedule[dow] || null; }
+  function daySlots(dow, duration) {
+    var d = dayOf(dow);
+    return (d && d.slots && d.slots[duration]) ? d.slots[duration].slice() : [];
+  }
+  function dayWindow(dow) {
+    var d = dayOf(dow);
+    if (!d) return null;
+    var starts = (d.slots[120] || []).concat(d.slots[180] || []);
+    if (!starts.length) return null;
+    var startMin = Math.min.apply(null, starts.map(mins));
+    var ends = (d.slots[120] || []).map(function (x) { return mins(x) + 120; })
+      .concat((d.slots[180] || []).map(function (x) { return mins(x) + 180; }));
+    return { start: formatHM(startMin), end: formatHM(Math.max.apply(null, ends)) };
+  }
   function formatHM(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
   function t12(hm) {
     var p = hm.split(":").map(Number);
@@ -45,6 +59,10 @@
     // 오전 수업이 정오(12:00)에 끝나는 경우는 같은 오전으로 읽히게
     if (a.ap === "오전" && end === "12:00") return "오전 " + a.time + " ~ " + b.time;
     return a.ap + " " + a.time + " ~ " + b.ap + " " + b.time;
+  }
+  function rangeShort(start, end) {
+    var a = t12(start), b = t12(end);
+    return a.time + " ~ " + b.time;
   }
   function addMin(hm, add) { return formatHM(mins(hm) + add); }
   function hoursOf(start, end) { return Math.round((mins(end) - mins(start)) / 60); }
@@ -117,8 +135,8 @@
   function renderWeekGrid() {
     var order = [1, 2, 3, 4, 5, 6, 0];
     var html = order.map(function (dow) {
-      var slot = slotOf(dow);
-      if (!slot) {
+      var day = dayOf(dow);
+      if (!day) {
         return (
           '<article class="week-card week-card-off">' +
             '<div class="week-card-top"><span class="week-name">일요일</span><span class="chip chip-muted">휴무</span></div>' +
@@ -138,10 +156,23 @@
         ? '<p class="week-confirmed">확정 ' + confirmedHere.length + "건 · " +
           confirmedHere.slice(0, 2).map(function (b) { return fmtShort(b.date) + " " + b.start; }).join(", ") + "</p>"
         : "";
+
+      var times = "";
+      if (day.am) {
+        times += '<p class="week-time">' + esc(rangeLabel(day.am.from, day.am.to)) + "</p>";
+      } else {
+        times += '<p class="week-time-off">오전 수업 없음</p>';
+      }
+      if (day.pm) {
+        times += '<p class="week-time' + (day.am ? " week-time-sub" : "") + '">' + esc(rangeLabel(day.pm.from, day.pm.to)) + "</p>";
+      } else {
+        times += '<p class="week-time-off week-time-sub">오후 수업 없음</p>';
+      }
+
       return (
         '<article class="week-card" data-dow="' + dow + '">' +
-          '<div class="week-card-top"><span class="week-name">' + slot.label + '</span><span class="chip chip-soft">2·3시간</span></div>' +
-          '<p class="week-time">' + esc(rangeLabel(slot.start, slot.end)) + "</p>" +
+          '<div class="week-card-top"><span class="week-name">' + day.label + '</span><span class="chip chip-soft">2·3시간</span></div>' +
+          times +
           '<p class="week-meta">' + meta + "</p>" +
           confLine +
           '<button type="button" class="btn btn-soft btn-block" data-book-dow="' + dow + '"' + (next ? "" : " disabled") + ">이 요일로 예약</button>" +
@@ -159,11 +190,12 @@
 
   /* ---------- 달력 ---------- */
   function isBookable(d) {
-    var slot = slotOf(d.getDay());
-    if (!slot) return false;
+    var dow = d.getDay();
+    if (!dayOf(dow)) return false;
     if (d < state.today) return false;
-    if (d.getTime() === state.today.getTime() && nowMins() >= mins(slot.start)) return false;
-    return true;
+    var isToday = d.getTime() === state.today.getTime();
+    var starts = daySlots(dow, 120).concat(daySlots(dow, 180));
+    return starts.some(function (s) { return !(isToday && mins(s) <= nowMins()); });
   }
 
   function buildCalendar() {
@@ -180,7 +212,8 @@
 
     var cells = state.gridDays.map(function (d) {
       var k = keyOf(d);
-      var slot = slotOf(d.getDay());
+      var day = dayOf(d.getDay());
+      var win = dayWindow(d.getDay());
       var past = d < today;
       var todayCls = d.getTime() === today.getTime() ? " is-today" : "";
       var conf = state.confirmedByDate[k];
@@ -193,29 +226,29 @@
       var label = fmtLong(k);
       var disabled = true;
 
-      if (!slot) {
+      if (!day) {
         classes += " is-off";
         inner += '<span class="day-slot day-slot-off">휴무</span>';
         label += " 휴무";
-      } else if (past || (todayCls && nowMins() >= mins(slot.start))) {
+      } else if (past || !isBookable(d)) {
         classes += " is-past";
-        inner += '<span class="day-slot day-slot-past">' + slot.start + "</span>";
-        label += " " + slot.start + "~" + slot.end + " 지난 시간";
+        inner += '<span class="day-slot day-slot-past">' + win.start + "</span>";
+        label += " " + win.start + "~" + win.end + " 지난 시간";
       } else if (capacityByDate[k]) {
         classes += " is-full";
         inner += '<span class="day-slot day-slot-past">마감</span>';
         label += " 예약 마감";
       } else {
         disabled = false;
-        inner += '<span class="day-slot"><span class="ds-full">' + slot.start + "~" + slot.end + '</span><span class="ds-mini">' + slot.start + "</span></span>";
-        label += " " + slot.start + "~" + slot.end + " 예약 가능";
+        inner += '<span class="day-slot"><span class="ds-full">' + win.start + "~" + win.end + '</span><span class="ds-mini">' + win.start + "</span></span>";
+        label += " " + win.start + "~" + win.end + " 예약 가능";
         if (conf) classes += " has-confirmed";
       }
       if (state.selectedDate === k) classes += " is-selected";
 
       var attrs = ' data-date="' + k + '" aria-label="' + esc(label) + '"';
       if (disabled) {
-        var soft = !slot;  // 일요일(휴무)은 눌러서 안내를 볼 수 있게 둡니다.
+        var soft = !day;  // 일요일(휴무)은 눌러서 안내를 볼 수 있게 둡니다.
         return '<button type="button" class="' + classes + '"' + (soft ? ' aria-disabled="true"' : " disabled") + attrs + ">" + inner + badge + "</button>";
       }
       return '<button type="button" class="' + classes + '"' + attrs +
@@ -227,8 +260,7 @@
 
   function selectDate(k) {
     var d = parseKey(k);
-    var slot = slotOf(d.getDay());
-    if (!slot || !isBookable(d)) return;
+    if (!dayOf(d.getDay()) || !isBookable(d)) return;
 
     var sameDate = state.selectedDate === k;
     state.selectedDate = k;
@@ -260,18 +292,6 @@
     });
   }
 
-  function slotStarts(dateKey) {
-    var starts = (cfg.slotCandidates || []).slice();
-    var regular = slotOf(parseKey(dateKey).getDay());
-    if (regular) starts.push(regular.start);
-    var seen = {};
-    return starts.filter(function (s) {
-      if (seen[s]) return false;
-      seen[s] = true;
-      return /^\d{2}:\d{2}$/.test(s);
-    }).sort(function (a, b) { return mins(a) - mins(b); });
-  }
-
   function renderTimeSlots() {
     var box = $("#timeSlots");
     var hint = $("#timeslotHint");
@@ -283,51 +303,63 @@
 
     var k = state.selectedDate;
     var d = parseKey(k);
-    var regular = slotOf(d.getDay());
+    var day = dayOf(d.getDay());
     var isToday = d.getTime() === state.today.getTime();
     var available = 0;
+    var starts = daySlots(d.getDay(), state.duration).sort(function (a, b) { return mins(a) - mins(b); });
 
     function buttonHtml(s) {
       var startM = mins(s);
       var endH = formatHM(startM + state.duration);
       var closed = overlapsConfirmed(k, startM, startM + state.duration);
       var past = isToday && startM <= nowMins();
-      var isReg = !!(regular && regular.start === s);
       var cls = "time-btn";
-      if (isReg) cls += " is-regular";
       if (state.selectedStart === s) cls += " is-selected";
       if (closed) cls += " is-closed";
       else if (past) cls += " is-past";
       else available++;
 
-      var tags = isReg ? '<span class="time-badge">정규</span>' : "";
+      var tags = "";
       if (closed) tags += '<span class="time-badge is-closed-badge">예약 마감</span>';
       else if (past) tags += '<span class="time-badge is-muted">지난 시간</span>';
 
       return '<button type="button" class="' + cls + '" data-start="' + s + '" aria-pressed="' +
         (state.selectedStart === s) + '"' + (closed || past ? " disabled" : "") + ">" +
         '<span class="time-range">' + rangeLabel(s, endH) + "</span>" +
-        '<span class="time-tags">' + tags + "</span>" +
+        (tags ? '<span class="time-tags">' + tags + "</span>" : "") +
         "</button>";
     }
 
     var groups = { "오전": [], "오후": [] };
-    slotStarts(k).forEach(function (s) {
+    starts.forEach(function (s) {
       groups[mins(s) < 720 ? "오전" : "오후"].push(s);
     });
 
+    var windows = { "오전": day.am, "오후": day.pm };
+
     box.innerHTML = ["오전", "오후"].reduce(function (html, group) {
-      if (!groups[group].length) return html;
+      var title = group + (windows[group] ? " · " + rangeShort(windows[group].from, windows[group].to) : "");
+      if (!groups[group].length) {
+        var josa = group === "오전" ? "은" : "는";
+        var msg;
+        if (!windows[group]) msg = group + josa + " 학원 수업으로 예약할 수 없습니다.";
+        else msg = group + josa + " " + durLabel(state.duration / 60) + " 수업을 운영하지 않습니다.";
+        return html +
+          '<div class="slot-group">' +
+            '<p class="slot-group-title"><span>' + title + "</span></p>" +
+            '<p class="slot-empty">' + msg + "</p>" +
+          "</div>";
+      }
       return html +
         '<div class="slot-group">' +
-          '<p class="slot-group-title"><span>' + group + "</span></p>" +
+          '<p class="slot-group-title"><span>' + title + "</span></p>" +
           '<div class="timeslot-grid">' + groups[group].map(buttonHtml).join("") + "</div>" +
         "</div>";
     }, "");
 
     hint.textContent = available
       ? fmtShort(k) + " · " + durLabel(state.duration / 60) + " 수업 시간을 선택해 주세요."
-      : "이 날은 선택 가능한 시간이 없습니다. 다른 날짜를 선택해 주세요.";
+      : "이 날은 선택 가능한 시간이 없습니다. 다른 날짜나 수업 시간을 골라 주세요.";
   }
 
   function applySelectedTime() {
@@ -341,7 +373,7 @@
     $("#selectedSlotValue").textContent = fmtLong(k) + "  " + rangeLabel(start, end);
     var conf = state.confirmedByDate[k];
     $("#selectedSlotSub").textContent = conf
-      ? "이 날은 " + conf.map(function (b) { return b.start + "~" + b.end; }).join(", ") + "에 확정된 수업이 있습니다. 선택한 시간은 " + hours + " 수업입니다."
+      ? "이 날은 " + conf.map(function (b) { return rangeLabel(b.start, b.end); }).join(", ") + "에 확정된 수업이 있습니다. 선택한 시간은 " + hours + " 수업입니다."
       : hours + " 수업 · 신청서에 자동으로 들어갑니다.";
 
     $("#dateLabel").value = fmtLong(k) + " " + rangeLabel(start, end);
@@ -370,7 +402,8 @@
       var d = parseKey(state.selectedDate);
       var closed = overlapsConfirmed(state.selectedDate, startM, startM + minutes);
       var past = d.getTime() === state.today.getTime() && startM <= nowMins();
-      if (closed || past) state.selectedStart = null;
+      var allowed = daySlots(d.getDay(), minutes).indexOf(state.selectedStart) !== -1;
+      if (closed || past || !allowed) state.selectedStart = null;
     }
     renderTimeSlots();
     if (state.selectedDate) {
