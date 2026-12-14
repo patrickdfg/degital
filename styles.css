@@ -415,44 +415,6 @@ ul { padding: 0; list-style: none; }
   .slot-btn { padding: 13px 6px; min-height: 96px; }
   .slot-btn-time { font-size: 13.5px; }
 }
-.timeslot-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-}
-.slot-group + .slot-group { margin-top: 12px; }
-.slot-group-title {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 10px 0 6px;
-}
-.slot-group-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.slot-empty { font-size: 12.5px; color: var(--muted); padding: 4px 2px 2px; }
-.time-btn {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 10px 8px; min-height: 58px;
-  background: #fff; border: 1px solid var(--line-strong); border-radius: 11px;
-  font-family: inherit; cursor: pointer; transition: border-color .12s, background .12s, box-shadow .12s;
-  -webkit-tap-highlight-color: transparent;
-}
-.time-range { font-size: 12.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; white-space: nowrap; }
-.time-tags { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
-.time-badge {
-  font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px;
-  background: var(--blue); color: #fff;
-}
-.time-badge.is-closed-badge { background: #fde8e6; color: var(--red); }
-.time-badge.is-muted { background: #eef1f6; color: var(--muted); }
-
-.time-btn:hover:not(:disabled):not(.is-selected) { border-color: #a9c5f5; background: #f8fbff; }
-.time-btn.is-regular { border-color: #c9dcf9; background: #f4f8ff; }
-.time-btn.is-selected {
-  border-color: var(--blue); background: var(--blue); box-shadow: 0 8px 18px rgba(29, 78, 216, .25);
-}
-.time-btn.is-selected .time-range { color: #fff; }
-.time-btn.is-selected .time-badge { background: #fff; color: var(--blue-dark); }
-.time-btn.is-closed, .time-btn.is-past { background: #f7f8fa; border-style: dashed; cursor: not-allowed; }
-.time-btn.is-closed .time-range, .time-btn.is-past .time-range { color: #8d99a8; text-decoration: line-through; }
-.time-btn.is-closed .time-badge { background: #fde8e6; color: var(--red); }
-
 /* 숫자 입력 + 단위 */
 .input-suffix { position: relative; display: flex; align-items: center; }
 .input-suffix input { padding-right: 42px; }
