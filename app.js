@@ -1,5 +1,5 @@
 /* ==========================================================================
-   경북도청 디지털배움터 시간표 · 수업 예약 — app.js
+   경상북도 AI·디지털배움터 시간표 · 수업 예약 — app.js
    외부 라이브러리 없이 동작하는 단일 정적 앱입니다.
    ========================================================================== */
 (function () {
@@ -151,7 +151,7 @@
         // 날짜 칸: 오전줄(10:00) / 오후줄(12:30) — 확정된 시간은 시간 대신 '확정'
         var rows = day.slots.map(function (s) {
           var st = slotState(k, s);
-          // 화요일 오후·토요일 오전은 학원 수업으로 늘 '확정' 고정
+          // 화요일 오후·토요일 오전은 늘 '확정' 고정
           var txt = (st === "done" || st === "closed") ? "확정" : s.start;
           return '<span class="day-slot-row is-' + st + '">' + esc(txt) + "</span>";
         }).join("");
@@ -230,7 +230,7 @@
     });
   }
 
-  /* 슬롯 상태: open(예약 가능) · done(확정) · closed(학원 수업) · past(지난 시간) */
+  /* 슬롯 상태: open(예약 가능) · done(확정) · closed(확정) · past(지난 시간) */
   function slotState(dateKey, slot) {
     if (overlapsConfirmed(dateKey, mins(slot.start), mins(slot.end))) return "done";
     if (overlapsBlocked(dateKey, mins(slot.start), mins(slot.end))) return "done";
@@ -383,18 +383,18 @@
   }
 
   function eventTitle(r) {
-    return "디지털배움터 수업 (" + (r.hours || hoursOf(r.start, r.end)) + "시간) — " + r.name;
+    return cfg.program.label + " (" + (r.hours || hoursOf(r.start, r.end)) + "시간) — " + r.name;
   }
   function eventDetails(r) {
     var lines = [
-      "경북도청 디지털배움터 " + (r.hours || hoursOf(r.start, r.end)) + "시간 수업 예약",
+      cfg.program.name + " " + cfg.program.label + " " + (r.hours || hoursOf(r.start, r.end)) + "시간 수업 예약",
       "신청자: " + r.name,
       "인원: " + r.people + "명",
       "수업 시간: " + rangeLabel(r.start, r.end) + " (" + (r.hours || hoursOf(r.start, r.end)) + "시간)",
       "수업 장소: " + r.place
     ];
     if (r.memo) lines.push("희망 내용: " + r.memo);
-    lines.push("운영: " + cfg.academy.name + " (" + cfg.academy.address + ")");
+    lines.push("구분: " + cfg.program.label + " (" + cfg.program.name + ")");
     return lines.join("\n");
   }
 
@@ -439,7 +439,7 @@
     var lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//codingharu//digital-baeumteo//KO",
+      "PRODID:-//digital-baeumteo//KO",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
       "BEGIN:VTIMEZONE",
