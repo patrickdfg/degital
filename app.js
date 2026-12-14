@@ -770,7 +770,7 @@
   function sharePage(which) {
     var url = shareUrl(which);
     var shareData = {
-      title: "경북도청 디지털배움터 시간표 · 수업 예약",
+      title: "디지털배움터 예약",
       text: "디지털배움터 2시간 수업 시간표와 예약 안내입니다. (수업 진행: 문경 지역)",
       url: url
     };
