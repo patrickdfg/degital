@@ -326,7 +326,7 @@ ul { padding: 0; list-style: none; }
 .day-slot-row.is-closed { background: #e6eaf1; color: #6b788a; }
 .day-slot-row.is-past { background: #f4f6fa; color: #b7c1cf; font-weight: 600; }
 
-.day:hover:not(:disabled) { border-color: #a9c5f5; background: #f8fbff; }
+.day:hover:not(:disabled):not(.is-selected) { border-color: #a9c5f5; background: #f8fbff; }
 .day.is-today { border-color: #93b6f0; box-shadow: inset 0 0 0 1px #93b6f0; }
 .day.is-today .day-num { color: var(--blue-dark); }
 .day.is-past { background: #fbfcfe; }
