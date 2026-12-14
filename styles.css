@@ -289,13 +289,15 @@ ul { padding: 0; list-style: none; }
 }
 .calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .calendar-range { font-size: 13.5px; font-weight: 700; color: var(--navy); }
-.calendar-legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-.dot-available, .dot-off {
+.dot-available, .dot-confirmed, .dot-blocked, .dot-off {
   width: 9px; height: 9px; border-radius: 50%; display: inline-block;
 }
 .dot-available { background: var(--blue); }
-.dot-off { background: #cbd5e1; }
+.dot-confirmed { background: var(--teal); }
+.dot-blocked { background: #cbd5e1; }
+.dot-off { background: #eef1f6; border: 1px solid #cbd5e1; }
 
 .calendar-weekdays {
   display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
@@ -323,6 +325,7 @@ ul { padding: 0; list-style: none; }
   background: #eef4ff; border-radius: 5px; padding: 1px 0;
 }
 .day-slot-row.is-done { background: var(--teal); color: #fff; }
+.day-slot-row.is-blocked,
 .day-slot-row.is-closed { background: #e6eaf1; color: #6b788a; }
 .day-slot-row.is-past { background: #f4f6fa; color: #b7c1cf; font-weight: 600; }
 
@@ -343,6 +346,7 @@ ul { padding: 0; list-style: none; }
 .day.is-selected .day-num { color: #fff; }
 .day.is-selected .day-slot-row { background: rgba(255, 255, 255, .22); color: #fff; }
 .day.is-selected .day-slot-row.is-done { background: #fff; color: var(--teal); }
+.day.is-selected .day-slot-row.is-blocked,
 .day.is-selected .day-slot-row.is-closed { background: transparent; color: #dbe8ff; }
 
 .calendar-hint { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
@@ -420,14 +424,17 @@ ul { padding: 0; list-style: none; }
 .slot-btn.is-selected { border-color: var(--blue); background: var(--blue); box-shadow: 0 8px 18px rgba(29, 78, 216, .25); }
 .slot-btn.is-selected .slot-btn-label, .slot-btn.is-selected .slot-btn-time { color: #fff; }
 .slot-btn.is-selected .slot-btn-state { background: #fff; color: var(--blue-dark); }
-.slot-btn.is-done, .slot-btn.is-closed, .slot-btn.is-past {
+.slot-btn.is-done, .slot-btn.is-blocked, .slot-btn.is-closed, .slot-btn.is-past {
   background: #f5f6f8; border-style: dashed; border-color: #d7dde6; cursor: not-allowed;
 }
 .slot-btn.is-done .slot-btn-label, .slot-btn.is-done .slot-btn-time,
+.slot-btn.is-blocked .slot-btn-label, .slot-btn.is-blocked .slot-btn-time,
 .slot-btn.is-closed .slot-btn-label, .slot-btn.is-closed .slot-btn-time,
 .slot-btn.is-past .slot-btn-label, .slot-btn.is-past .slot-btn-time { color: #8d99a8; }
-.slot-btn.is-done .slot-btn-time, .slot-btn.is-closed .slot-btn-time, .slot-btn.is-past .slot-btn-time { text-decoration: line-through; }
+.slot-btn.is-done .slot-btn-time, .slot-btn.is-blocked .slot-btn-time,
+.slot-btn.is-closed .slot-btn-time, .slot-btn.is-past .slot-btn-time { text-decoration: line-through; }
 .slot-btn.is-done .slot-btn-state { background: #e5e9f0; color: #55627a; }
+.slot-btn.is-blocked .slot-btn-state { background: #e5e9f0; color: #55627a; }
 .slot-btn.is-closed .slot-btn-state { background: #e5e9f0; color: #55627a; }
 .slot-btn.is-past .slot-btn-state { background: #eef1f6; color: var(--muted); }
 

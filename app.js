@@ -152,14 +152,14 @@
         var rows = day.slots.map(function (s) {
           var st = slotState(k, s);
           // 화요일 오후·토요일 오전은 늘 '확정' 고정
-          var txt = (st === "done" || st === "closed") ? "확정" : s.start;
+          var txt = isLocked(st) ? "확정" : s.start;
           return '<span class="day-slot-row is-' + st + '">' + esc(txt) + "</span>";
         }).join("");
         inner += '<span class="day-slots">' + rows + "</span>";
 
         var desc = day.slots.map(function (s) {
           var st = slotState(k, s);
-          return s.label + " " + ((st === "done" || s.closedReason) ? "확정" : s.start);
+          return s.label + " " + (isLocked(st) ? "확정" : s.start);
         }).join(", ");
         label += " " + desc;
 
@@ -230,10 +230,11 @@
     });
   }
 
-  /* 슬롯 상태: open(예약 가능) · done(확정) · closed(확정) · past(지난 시간) */
+  /* 슬롯 상태: open(예약 가능) · done(디지털배움터 수업 확정) · blocked(다른 일정으로 확정)
+     · closed(고정 불가 시간) · past(지난 시간). done 만 색 있는 배지를 씁니다. */
   function slotState(dateKey, slot) {
     if (overlapsConfirmed(dateKey, mins(slot.start), mins(slot.end))) return "done";
-    if (overlapsBlocked(dateKey, mins(slot.start), mins(slot.end))) return "done";
+    if (overlapsBlocked(dateKey, mins(slot.start), mins(slot.end))) return "blocked";
     if (slot.closedReason) return "closed";
     var d = parseKey(dateKey);
     if (d < state.today) return "past";
@@ -241,9 +242,13 @@
     return "open";
   }
 
+  /* 확정으로 잠긴 시간인지 (디지털배움터 수업 확정 + 다른 일정 + 고정 불가) */
+  function isLocked(st) {
+    return st === "done" || st === "blocked" || st === "closed";
+  }
+
   function stateLabelOf(st, slot) {
-    if (st === "closed") return "확정";
-    if (st === "done") return "확정";
+    if (isLocked(st)) return "확정";
     if (st === "past") return "지난 시간";
     return slot.label + " 선택";
   }
