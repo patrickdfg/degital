@@ -23,13 +23,7 @@ window.SITE_CONFIG = {
     subjectPrefix: "[디지털배움터 예약]",
   },
 
-  /* Google 캘린더 — 공개 캘린더로 설정돼 있어야 아래 화면에 표시됩니다. */
-  calendar: {
-    embedUrl:
-      "https://calendar.google.com/calendar/embed?src=egibynote105g%40gmail.com&ctz=Asia%2FSeoul&mode=MONTH&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0&hl=ko",
-    openUrl: "https://calendar.google.com/calendar/r",
-  },
-
+  /* 하단 개인 캘린더 임베드는 쓰지 않습니다(개인 일정 노출 방지). */
   /* 예약 마감 실시간 동기화 (선택) — Google Apps Script 웹앱 주소를 넣으면 켜집니다.
      응답 형식: { "booked": [ { "date": "2026-12-17", "count": 4, "capacity": 4 } ] } */
   appsScriptUrl: "",

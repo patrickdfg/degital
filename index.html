@@ -29,7 +29,6 @@
       <a href="#schedule">시간표</a>
       <a href="#booking">예약 신청</a>
       <a href="#my">내 신청</a>
-      <a href="#calendar">캘린더</a>
     </nav>
     <button type="button" class="btn btn-ghost btn-share" id="shareTop">
       <span aria-hidden="true">↗</span> 공유
@@ -43,7 +42,7 @@
       <p class="hero-eyebrow">경상북도 AI·디지털배움터 · 회당 2시간 수업</p>
       <h1>경북도청 디지털배움터<br class="br-mobile"> 시간표 · 수업 예약</h1>
       <p class="hero-lead">
-        요일마다 오전·오후 두 시간 중 하나를 골라 예약하세요. 예약이 잡힌 시간은 [완료]로 보입니다.
+        요일마다 오전·오후 두 시간 중 하나를 골라 예약하세요. 확정된 시간은 달력에 '확정'으로 보입니다.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#booking">예약 신청하기</a>
@@ -95,7 +94,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title" id="schedule-title">주간 시간표</h2>
-        <p class="section-desc">날마다 오전·오후 두 시간 중 하나를 고릅니다. 이미 예약이 잡힌 시간은 [완료]로 표시됩니다.</p>
+        <p class="section-desc">날마다 오전·오후 두 시간 중 하나를 고릅니다. 확정된 시간은 '확정'으로 표시됩니다.</p>
       </div>
       <div class="section-tools">
         <button type="button" class="btn btn-ghost" id="shareSchedule">
@@ -125,7 +124,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title" id="booking-title">날짜 선택 · 예약 신청</h2>
-        <p class="section-desc">날짜를 고르면 오전·오후 두 버튼이 나타납니다. 원하는 시간을 누르면 바로 신청서로 이동합니다.</p>
+        <p class="section-desc">원하는 날짜와 시간을 선택하세요. 확정된 시간은 달력에 <strong>확정</strong>으로 표시됩니다.</p>
       </div>
     </div>
 
@@ -162,7 +161,7 @@
           </div>
           <p class="timeslot-sub" id="timeslotHint">달력에서 날짜를 먼저 선택해 주세요.</p>
           <div class="timeslot-slots" id="timeSlots" role="group" aria-label="수업 시간 선택"></div>
-          <p class="timeslot-note">날마다 오전·오후 두 시간 중 하나를 고릅니다. 이미 예약이 잡힌 시간은 <strong>[완료]</strong>, 학원 수업이 있는 시간은 <strong>[학원 수업]</strong>으로 누를 수 없게 표시됩니다.</p>
+          <p class="timeslot-note">날마다 오전·오후 두 시간 중 하나를 고릅니다. 이미 확정된 시간은 <strong>확정</strong>으로 눌러지지 않습니다. 화요일 오후·토요일 오전은 학원 수업으로 늘 확정입니다.</p>
         </div>
 
         <form id="bookingForm" novalidate autocomplete="on">
@@ -250,33 +249,10 @@
     <p class="empty-state" id="myEmpty">아직 신청한 예약이 없습니다. 위에서 날짜를 골라 신청해 보세요.</p>
   </section>
 
-  <section class="wrap section" id="calendar" aria-labelledby="calendar-title">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title" id="calendar-title">학원 Google 캘린더</h2>
-        <p class="section-desc">확정된 수업 일정을 캘린더로 함께 봅니다.</p>
-      </div>
-      <div class="section-tools">
-        <a class="btn btn-ghost" id="calOpenLink" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Google 캘린더에서 열기</a>
-      </div>
-    </div>
-    <div class="cal-embed-wrap" id="calEmbedWrap">
-      <div class="cal-placeholder" id="calPlaceholder" hidden>
-        <p><strong>캘린더를 아직 연결하지 않았습니다.</strong></p>
-        <p>위 시간표와 날짜 선택으로 예약해 주세요. 확정 일정은 신청하신 연락처로 안내드립니다.</p>
-      </div>
-      <iframe id="calFrame" title="코딩하루학원 경북도청센터 Google 캘린더" loading="lazy" hidden></iframe>
-    </div>
-    <p class="note">
-      캘린더가 비어 있거나 “액세스 권한이 없습니다”로 보이면 학원 캘린더가 아직 공개로 설정되지 않은 것입니다.
-      예약과 시간표 안내에는 영향이 없으며, 위 시간표를 그대로 이용하시면 됩니다.
-    </p>
-  </section>
-
   <section class="wrap section section-guide" aria-labelledby="guide-title">
     <h2 class="section-title" id="guide-title">이용 안내</h2>
     <ul class="guide-list">
-      <li><strong>수업 시간</strong> 월~토요일마다 오전 10:00~12:00, 오후 12:30~2:30(토요일 오후 2:00~4:00) 두 시간 중 하나를 고릅니다. 화요일 오후·토요일 오전은 학원 수업으로 예약할 수 없습니다.</li>
+      <li><strong>수업 시간</strong> 월~토요일마다 오전 10:00~12:00, 오후 12:30~2:30(토요일 오후 2:00~4:00) 두 시간 중 하나를 고릅니다. 화요일 오후·토요일 오전은 학원 수업으로 확정되어 있습니다.</li>
       <li><strong>수업 장소</strong> 수업은 문경 지역에서 진행합니다. 신청서에 희망하는 문경 내 기관·주소를 적어 주시면 협의해 안내드립니다.</li>
       <li><strong>일요일</strong> 일요일은 휴무이며 예약할 수 없습니다.</li>
       <li><strong>예약 확인</strong> 신청서를 보내면 학원 메일로 접수됩니다. 확인 연락 후 일정이 확정됩니다.</li>

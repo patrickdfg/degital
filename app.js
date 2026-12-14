@@ -38,15 +38,6 @@
     return (d && d.slots) ? d.slots.slice() : [];
   }
   function slotShort(slot) { return rangeShort(slot.start, slot.end); }
-  function dayWindow(dow) {
-    var d = dayOf(dow);
-    if (!d) return null;
-    var open = (d.slots || []).filter(function (s) { return !s.closedReason; });
-    if (!open.length) return null;
-    var startMin = Math.min.apply(null, open.map(function (s) { return mins(s.start); }));
-    var endMax = Math.max.apply(null, open.map(function (s) { return mins(s.end); }));
-    return { start: formatHM(startMin), end: formatHM(endMax) };
-  }
   function formatHM(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
   function t12(hm) {
     var p = hm.split(":").map(Number);
@@ -54,7 +45,6 @@
     var h12 = p[0] % 12; if (h12 === 0) h12 = 12;
     return { ap: ap, time: h12 + ":" + pad(p[1]) };
   }
-  function fmtTime12(hm) { var t = t12(hm); return t.ap + " " + t.time; }
   function rangeLabel(start, end) {
     var a = t12(start), b = t12(end);
     if (a.ap === b.ap) return a.ap + " " + a.time + " ~ " + b.time;
@@ -209,13 +199,9 @@
     var cells = state.gridDays.map(function (d) {
       var k = keyOf(d);
       var day = dayOf(d.getDay());
-      var win = dayWindow(d.getDay());
       var past = d < today;
       var todayCls = d.getTime() === today.getTime() ? " is-today" : "";
       var conf = state.confirmedByDate[k];
-      var badge = conf
-        ? '<span class="day-badge" title="' + esc(conf.map(function (b) { return b.start + "~" + b.end + " 예약 확정"; }).join(", ")) + '">확정</span>'
-        : "";
 
       var classes = "day";
       var inner = '<span class="day-num">' + d.getDate() + "</span>";
@@ -224,31 +210,47 @@
 
       if (!day) {
         classes += " is-off";
-        inner += '<span class="day-slot day-slot-off">휴무</span>';
+        inner += '<span class="day-slots"><span class="day-slot-row is-closed">휴무</span></span>';
         label += " 휴무";
-      } else if (past || !isBookable(d)) {
-        classes += " is-past";
-        inner += '<span class="day-slot day-slot-past">' + win.start + "</span>";
-        label += " " + win.start + "~" + win.end + " 지난 시간";
-      } else if (capacityByDate[k]) {
-        classes += " is-full";
-        inner += '<span class="day-slot day-slot-past">마감</span>';
-        label += " 예약 마감";
+        disabled = true;
       } else {
-        disabled = false;
-        inner += '<span class="day-slot"><span class="ds-full">' + win.start + "~" + win.end + '</span><span class="ds-mini">' + win.start + "</span></span>";
-        label += " " + win.start + "~" + win.end + " 예약 가능";
-        if (conf) classes += " has-confirmed";
+        // 날짜 칸: 오전줄(10:00) / 오후줄(12:30) — 확정된 시간은 시간 대신 '확정'
+        var rows = day.slots.map(function (s) {
+          var st = slotState(k, s);
+          // 화요일 오후·토요일 오전은 학원 수업으로 늘 '확정' 고정
+          var txt = (st === "done" || st === "closed") ? "확정" : s.start;
+          return '<span class="day-slot-row is-' + st + '">' + esc(txt) + "</span>";
+        }).join("");
+        inner += '<span class="day-slots">' + rows + "</span>";
+
+        var desc = day.slots.map(function (s) {
+          var st = slotState(k, s);
+          return s.label + " " + (st === "done" ? "확정" : (s.closedReason ? "학원 수업" : s.start));
+        }).join(", ");
+        label += " " + desc;
+
+        if (past || !isBookable(d)) {
+          classes += " is-past";
+          label += " 지난 시간";
+        } else if (capacityByDate[k]) {
+          classes += " is-full";
+          label += " 예약 마감";
+        } else {
+          disabled = false;
+          label += " 예약 가능";
+          if (conf) classes += " has-confirmed";
+        }
       }
       if (state.selectedDate === k) classes += " is-selected";
+      if (todayCls) classes += todayCls;
 
       var attrs = ' data-date="' + k + '" aria-label="' + esc(label) + '"';
       if (disabled) {
         var soft = !day;  // 일요일(휴무)은 눌러서 안내를 볼 수 있게 둡니다.
-        return '<button type="button" class="' + classes + '"' + (soft ? ' aria-disabled="true"' : " disabled") + attrs + ">" + inner + badge + "</button>";
+        return '<button type="button" class="' + classes + '"' + (soft ? ' aria-disabled="true"' : " disabled") + attrs + ">" + inner + "</button>";
       }
       return '<button type="button" class="' + classes + '"' + attrs +
-        ' aria-selected="' + (state.selectedDate === k) + '">' + inner + badge + "</button>";
+        ' aria-selected="' + (state.selectedDate === k) + '">' + inner + "</button>";
     });
 
     $("#calendarGrid").innerHTML = cells.join("");
@@ -288,7 +290,7 @@
     });
   }
 
-  /* 슬롯 상태: open(예약 가능) · done(완료) · closed(학원 수업) · past(지난 시간) */
+  /* 슬롯 상태: open(예약 가능) · done(확정) · closed(학원 수업) · past(지난 시간) */
   function slotState(dateKey, slot) {
     if (slot.closedReason) return "closed";
     if (overlapsConfirmed(dateKey, mins(slot.start), mins(slot.end))) return "done";
@@ -299,8 +301,8 @@
   }
 
   function stateLabelOf(st, slot) {
-    if (st === "closed") return slot.closedReason || "학원 수업";
-    if (st === "done") return "완료";
+    if (st === "closed") return "확정";
+    if (st === "done") return "확정";
     if (st === "past") return "지난 시간";
     return slot.label + " 선택";
   }
@@ -356,7 +358,7 @@
     $("#selectedSlotValue").textContent = label + " (" + rangeShort(start, end) + ")";
     var conf = state.confirmedByDate[k];
     $("#selectedSlotSub").textContent = fmtLong(k) + " · " + hours + "시간 수업" +
-      (conf ? " (이 날 오전·오후 중 예약된 시간은 [완료]로 표시됩니다.)" : "");
+      (conf ? " (이 날 오전·오후 중 확정된 시간은 '확정'으로 표시됩니다.)" : "");
 
     $("#dateLabel").value = fmtMid(k) + " " + label + " (" + rangeShort(start, end) + ")";
     $("#timeSlot").value = start + "~" + end;
@@ -799,21 +801,6 @@
       .catch(function () { /* 연결 전에는 조용히 무시 */ });
   }
 
-  /* ---------- 캘린더 임베드 ---------- */
-  function initEmbed() {
-    var frame = $("#calFrame");
-    var placeholder = $("#calPlaceholder");
-    if (cfg.calendar && cfg.calendar.embedUrl) {
-      frame.src = cfg.calendar.embedUrl;
-      frame.hidden = false;
-      placeholder.hidden = true;
-    } else {
-      frame.hidden = true;
-      placeholder.hidden = false;
-    }
-    if (cfg.calendar && cfg.calendar.openUrl) $("#calOpenLink").href = cfg.calendar.openUrl;
-  }
-
   /* ---------- 이벤트 연결 ---------- */
   function bind() {
     $("#calendarGrid").addEventListener("click", function (ev) {
@@ -896,7 +883,6 @@
     renderConfirmed();
     renderMy();
     renderTimeSlots();
-    initEmbed();
     bind();
     syncAvailability();
 
