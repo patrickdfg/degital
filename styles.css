@@ -402,7 +402,7 @@ ul { padding: 0; list-style: none; }
 .timeslot-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 .timeslot-sub.is-error { color: var(--red); font-weight: 700; }
 .timeslot-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
-.timeslot-note strong { color: var(--red); }
+.timeslot-note strong { color: var(--navy); }
 
 /* 오전 / 오후 두 개의 큰 버튼 */
 .slot-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -433,7 +433,7 @@ ul { padding: 0; list-style: none; }
 .slot-btn.is-past .slot-btn-label, .slot-btn.is-past .slot-btn-time { color: #8d99a8; }
 .slot-btn.is-done .slot-btn-time, .slot-btn.is-blocked .slot-btn-time,
 .slot-btn.is-closed .slot-btn-time, .slot-btn.is-past .slot-btn-time { text-decoration: line-through; }
-.slot-btn.is-done .slot-btn-state { background: #e5e9f0; color: #55627a; }
+.slot-btn.is-done .slot-btn-state { background: var(--teal-soft); color: var(--teal); }
 .slot-btn.is-blocked .slot-btn-state { background: #e5e9f0; color: #55627a; }
 .slot-btn.is-closed .slot-btn-state { background: #e5e9f0; color: #55627a; }
 .slot-btn.is-past .slot-btn-state { background: #eef1f6; color: var(--muted); }
