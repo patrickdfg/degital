@@ -39,7 +39,7 @@ window.SITE_CONFIG = {
   durationOptions: [120, 180],
   defaultDuration: 120,
   maxPeople: 30,
-  slotCandidates: ["10:00", "13:00", "14:00", "15:00", "16:00", "16:30", "18:00"],
+  slotCandidates: ["10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "16:30", "18:00"],
 
   /* 요일별 수업 시간 (0=일요일 … 6=토요일). null 이면 휴무. */
   schedule: {

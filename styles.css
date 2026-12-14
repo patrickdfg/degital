@@ -223,7 +223,7 @@ ul { padding: 0; list-style: none; }
 .week-card-off .week-meta { margin-left: auto; text-align: right; }
 .week-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .week-name { font-size: 15px; font-weight: 800; color: var(--navy); }
-.week-time { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.week-time { font-size: 23px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; white-space: nowrap; }
 .week-time .tilde { color: #9aa9bc; font-weight: 600; }
 .week-time-off { font-size: 17px; color: #9aa9bc; font-weight: 700; }
 .week-meta { font-size: 12.5px; color: var(--muted); }
@@ -380,9 +380,15 @@ ul { padding: 0; list-style: none; }
 .dur-toggle button.is-active { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 4px rgba(16, 36, 64, .14); }
 
 .timeslot-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
-  gap: 8px; margin-top: 10px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
 }
+.slot-group + .slot-group { margin-top: 12px; }
+.slot-group-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 10px 0 6px;
+}
+.slot-group-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .time-btn {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 10px 8px; min-height: 58px;
@@ -390,7 +396,7 @@ ul { padding: 0; list-style: none; }
   font-family: inherit; cursor: pointer; transition: border-color .12s, background .12s, box-shadow .12s;
   -webkit-tap-highlight-color: transparent;
 }
-.time-range { font-size: 13.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; white-space: nowrap; }
+.time-range { font-size: 12.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; white-space: nowrap; }
 .time-tags { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .time-badge {
   font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px;
@@ -533,7 +539,7 @@ ul { padding: 0; list-style: none; }
 
   .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .week-card { padding: 14px; gap: 6px; }
-  .week-time { font-size: 20px; }
+  .week-time { font-size: 16px; }
   .week-meta { font-size: 11.5px; }
   .week-card .btn { min-height: 42px; font-size: 13.5px; }
 

@@ -32,6 +32,19 @@
   }
   function slotOf(dow) { return cfg.schedule[dow] || null; }
   function formatHM(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+  function t12(hm) {
+    var p = hm.split(":").map(Number);
+    var ap = p[0] < 12 ? "오전" : "오후";
+    var h12 = p[0] % 12; if (h12 === 0) h12 = 12;
+    return { ap: ap, time: h12 + ":" + pad(p[1]) };
+  }
+  function fmtTime12(hm) { var t = t12(hm); return t.ap + " " + t.time; }
+  function rangeLabel(start, end) {
+    var a = t12(start), b = t12(end);
+    return a.ap === b.ap
+      ? a.ap + " " + a.time + " ~ " + b.time
+      : a.ap + " " + a.time + " ~ " + b.ap + " " + b.time;
+  }
   function addMin(hm, add) { return formatHM(mins(hm) + add); }
   function hoursOf(start, end) { return Math.round((mins(end) - mins(start)) / 60); }
   function durLabel(n) { return n + "시간"; }
@@ -80,7 +93,7 @@
             '<span class="confirmed-wd">' + WD[d.getDay()] + "</span>" +
           "</div>" +
           '<div class="confirmed-body">' +
-            '<p class="confirmed-time">' + esc(b.start) + " ~ " + esc(b.end) +
+            '<p class="confirmed-time">' + esc(rangeLabel(b.start, b.end)) +
               ' <span class="chip chip-ok">' + esc(b.note || "예약 확정") + "</span></p>" +
             '<p class="confirmed-place">' + esc(b.place || cfg.classArea.fallbackPlace) + "</p>" +
             '<p class="confirmed-sub">' + esc(fmtLong(b.date)) + " · " + hoursOf(b.start, b.end) + "시간</p>" +
@@ -127,7 +140,7 @@
       return (
         '<article class="week-card" data-dow="' + dow + '">' +
           '<div class="week-card-top"><span class="week-name">' + slot.label + '</span><span class="chip chip-soft">2·3시간</span></div>' +
-          '<p class="week-time">' + slot.start + ' <span class="tilde">~</span> ' + slot.end + "</p>" +
+          '<p class="week-time">' + esc(rangeLabel(slot.start, slot.end)) + "</p>" +
           '<p class="week-meta">' + meta + "</p>" +
           confLine +
           '<button type="button" class="btn btn-soft btn-block" data-book-dow="' + dow + '"' + (next ? "" : " disabled") + ">이 요일로 예약</button>" +
@@ -273,7 +286,7 @@
     var isToday = d.getTime() === state.today.getTime();
     var available = 0;
 
-    box.innerHTML = slotStarts(k).map(function (s) {
+    function buttonHtml(s) {
       var startM = mins(s);
       var endH = formatHM(startM + state.duration);
       var closed = overlapsConfirmed(k, startM, startM + state.duration);
@@ -292,10 +305,24 @@
 
       return '<button type="button" class="' + cls + '" data-start="' + s + '" aria-pressed="' +
         (state.selectedStart === s) + '"' + (closed || past ? " disabled" : "") + ">" +
-        '<span class="time-range">' + s + " ~ " + endH + "</span>" +
+        '<span class="time-range">' + rangeLabel(s, endH) + "</span>" +
         '<span class="time-tags">' + tags + "</span>" +
         "</button>";
-    }).join("");
+    }
+
+    var groups = { "오전": [], "오후": [] };
+    slotStarts(k).forEach(function (s) {
+      groups[mins(s) < 720 ? "오전" : "오후"].push(s);
+    });
+
+    box.innerHTML = ["오전", "오후"].reduce(function (html, group) {
+      if (!groups[group].length) return html;
+      return html +
+        '<div class="slot-group">' +
+          '<p class="slot-group-title"><span>' + group + "</span></p>" +
+          '<div class="timeslot-grid">' + groups[group].map(buttonHtml).join("") + "</div>" +
+        "</div>";
+    }, "");
 
     hint.textContent = available
       ? fmtShort(k) + " · " + durLabel(state.duration / 60) + " 수업 시간을 선택해 주세요."
@@ -310,16 +337,16 @@
     var hours = durLabel(state.duration / 60);
 
     $("#selectedSlot").hidden = false;
-    $("#selectedSlotValue").textContent = fmtLong(k) + "  " + start + " ~ " + end;
+    $("#selectedSlotValue").textContent = fmtLong(k) + "  " + rangeLabel(start, end);
     var conf = state.confirmedByDate[k];
     $("#selectedSlotSub").textContent = conf
       ? "이 날은 " + conf.map(function (b) { return b.start + "~" + b.end; }).join(", ") + "에 확정된 수업이 있습니다. 선택한 시간은 " + hours + " 수업입니다."
       : hours + " 수업 · 신청서에 자동으로 들어갑니다.";
 
-    $("#dateLabel").value = fmtLong(k) + " " + start + "~" + end;
+    $("#dateLabel").value = fmtLong(k) + " " + rangeLabel(start, end);
     $("#timeSlot").value = start + "~" + end;
     $("#dateLabel").classList.remove("invalid");
-    $("#calendarHint").textContent = fmtShort(k) + " " + start + "~" + end + " (" + hours + ")으로 선택되었습니다.";
+    $("#calendarHint").textContent = fmtShort(k) + " " + rangeLabel(start, end) + " (" + hours + ")으로 선택되었습니다.";
     $("#calendarHint").classList.remove("is-error");
   }
 
@@ -388,7 +415,7 @@
       return (
         '<li class="my-item" data-id="' + esc(r.id) + '">' +
           '<div class="my-main">' +
-            '<p class="my-title">' + esc(fmtLong(r.date)) + " " + esc(r.start) + "~" + esc(r.end) +
+            '<p class="my-title">' + esc(fmtLong(r.date)) + " " + esc(rangeLabel(r.start, r.end)) +
               ' <span class="chip chip-soft">' + esc(r.people) + "명</span></p>" +
             '<p class="my-sub">' + esc(r.name) + " · " + esc(r.place) + "</p>" +
             (r.memo ? '<p class="my-sub my-memo">' + esc(r.memo) + "</p>" : "") +
@@ -419,7 +446,7 @@
       "경북도청 디지털배움터 " + (r.hours || hoursOf(r.start, r.end)) + "시간 수업 예약",
       "신청자: " + r.name,
       "인원: " + r.people + "명",
-      "수업 시간: " + r.start + " ~ " + r.end,
+      "수업 시간: " + rangeLabel(r.start, r.end) + " (" + (r.hours || hoursOf(r.start, r.end)) + "시간)",
       "수업 장소: " + r.place
     ];
     if (r.memo) lines.push("희망 내용: " + r.memo);
@@ -514,7 +541,7 @@
     var dl = $("#doneSummary");
     dl.innerHTML = [
       ["수업 날짜", fmtLong(r.date)],
-      ["수업 시간", r.start + " ~ " + r.end + " (" + (r.hours || hoursOf(r.start, r.end)) + "시간)"],
+      ["수업 시간", rangeLabel(r.start, r.end) + " (" + (r.hours || hoursOf(r.start, r.end)) + "시간)"],
       ["수업 장소", r.place],
       ["신청자", r.name + " · " + r.people + "명"],
       ["연락처", r.phone]
@@ -636,14 +663,14 @@
     };
 
     var payload = {
-      _subject: cfg.form.subjectPrefix + " " + fmtShort(dateKey) + " " + start + "~" + end + " - " + data.name,
+      _subject: cfg.form.subjectPrefix + " " + fmtShort(dateKey) + " " + rangeLabel(start, end) + " - " + data.name,
       _template: "table",
       _captcha: "false",
       "성함": data.name,
       "연락처": data.phone,
       "신청 인원": data.people + "명",
       "수업 날짜": fmtLong(dateKey),
-      "수업 시간": start + " ~ " + end + " (" + hours + "시간)",
+      "수업 시간": rangeLabel(start, end) + " (" + hours + "시간)",
       "수업 장소": place,
       "희망 내용": data.memo || "-",
       "접수 시각": new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })
