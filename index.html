@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>경북도청 디지털배움터 시간표 · 수업 예약</title>
+<meta name="description" content="경북도청 디지털배움터 2시간 수업 시간표와 예약 안내. 원하는 날짜를 고르면 해당 요일 수업 시간이 자동 선택되고, 예약 후 Google 캘린더에 바로 추가할 수 있습니다. 수업은 문경 지역에서 진행합니다.">
+<meta name="theme-color" content="#16324f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="경북도청 디지털배움터 시간표 · 수업 예약">
+<meta property="og:description" content="요일별 2시간 수업 시간표 확인 → 날짜 선택 → 예약 신청 → Google 캘린더 추가. 수업은 문경 지역에서 진행합니다.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%94%94%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#booking">예약 신청으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">디</span>
+      <span class="brand-text">
+        <span class="brand-org">코딩하루학원 · 경북도청센터</span>
+        <span class="brand-name">디지털배움터 시간표 · 예약</span>
+      </span>
+    </a>
+    <nav class="header-nav" aria-label="주요 메뉴">
+      <a href="#schedule">시간표</a>
+      <a href="#booking">예약 신청</a>
+      <a href="#my">내 신청</a>
+      <a href="#calendar">캘린더</a>
+    </nav>
+    <button type="button" class="btn btn-ghost btn-share" id="shareTop">
+      <span aria-hidden="true">↗</span> 공유
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <p class="hero-eyebrow">경상북도 AI·디지털배움터 · 2시간 수업</p>
+      <h1>경북도청 디지털배움터<br class="br-mobile"> 시간표 · 수업 예약</h1>
+      <p class="hero-lead">
+        요일별 2시간 수업 시간표를 확인하고, 원하는 날짜를 골라 예약을 신청하세요.
+        접수한 예약은 Google 캘린더에 한 번에 담을 수 있습니다.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#booking">예약 신청하기</a>
+        <a class="btn btn-outline" href="#schedule">시간표 보기</a>
+      </div>
+      <ul class="hero-facts">
+        <li><strong>회당 2시간</strong><span>요일별 고정 시간</span></li>
+        <li><strong>문경 지역</strong><span>출강·협의 장소 진행</span></li>
+        <li><strong>1~4명</strong><span>소규모 예약 수업</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section section-info" aria-labelledby="info-title">
+    <h2 class="section-title" id="info-title">수업 안내</h2>
+    <div class="info-grid">
+      <article class="info-card">
+        <p class="info-label">운영 · 접수</p>
+        <p class="info-value">코딩하루학원 경북도청센터</p>
+        <p class="info-sub">경북 예천군 호명읍 새움3로 20</p>
+        <p class="info-links">
+          <a href="https://map.naver.com/p/search/%EA%B2%BD%EB%B6%81%20%EC%98%88%EC%B2%9C%EA%B5%B0%20%ED%98%B8%EB%AA%85%EC%9D%8D%20%EC%83%88%EC%9B%803%EB%A1%9C%2020" target="_blank" rel="noopener noreferrer">네이버 지도</a>
+          <span class="dot" aria-hidden="true">·</span>
+          <a href="https://map.kakao.com/?q=%EA%B2%BD%EB%B6%81%20%EC%98%88%EC%B2%9C%EA%B5%B0%20%ED%98%B8%EB%AA%85%EC%9D%8D%20%EC%83%88%EC%9B%803%EB%A1%9C%2020" target="_blank" rel="noopener noreferrer">카카오맵</a>
+        </p>
+      </article>
+
+      <article class="info-card info-card-accent">
+        <p class="info-label">수업 진행 지역</p>
+        <p class="info-value">문경 지역</p>
+        <p class="info-sub">문경시 내 기관·시설 등 협의한 장소에서 진행합니다. 신청서에 희망 장소를 적어 주세요.</p>
+      </article>
+
+      <article class="info-card">
+        <p class="info-label">수업 시간</p>
+        <p class="info-value">회당 2시간</p>
+        <p class="info-sub">월·수 16:00 · 화 14:00 · 목 15:00 · 금 16:30 · 토 10:00 / 일요일 휴무</p>
+      </article>
+
+      <article class="info-card">
+        <p class="info-label">예약 방법</p>
+        <p class="info-value">날짜 선택 → 신청서 제출</p>
+        <p class="info-sub">접수 후 학원에서 확인 연락을 드리고, 확정된 일정은 학원 캘린더에 등록합니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" id="schedule" aria-labelledby="schedule-title">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" id="schedule-title">주간 시간표</h2>
+        <p class="section-desc">모든 수업은 2시간 과정입니다. 요일을 누르면 가장 가까운 날짜가 선택됩니다.</p>
+      </div>
+      <div class="section-tools">
+        <button type="button" class="btn btn-ghost" id="shareSchedule">
+          <span aria-hidden="true">🔗</span> 시간표 링크 복사
+        </button>
+      </div>
+    </div>
+    <div class="week-grid" id="weekGrid"><!-- JS: 요일 카드 --></div>
+    <p class="note">일요일은 휴무입니다. 공휴일·학원 일정에 따라 수업이 어려울 수 있으며, 그 경우 신청 후 안내드립니다.</p>
+  </section>
+
+  <section class="wrap section" id="confirmed" aria-labelledby="confirmed-title">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" id="confirmed-title">확정된 수업 일정</h2>
+        <p class="section-desc">이미 예약이 확정된 일정입니다. 시간표를 볼 때 함께 확인해 주세요.</p>
+      </div>
+      <div class="section-tools">
+        <span class="badge badge-ok" id="confirmedCount">0건</span>
+      </div>
+    </div>
+    <ul class="confirmed-list" id="confirmedList"></ul>
+    <p class="empty-state" id="confirmedEmpty" hidden>아직 확정된 예약이 없습니다.</p>
+  </section>
+
+  <section class="wrap section" id="booking" aria-labelledby="booking-title">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" id="booking-title">날짜 선택 · 예약 신청</h2>
+        <p class="section-desc">오늘부터 4주 안의 날짜를 고를 수 있습니다. 날짜를 고르면 해당 요일의 수업 시간이 자동으로 들어갑니다.</p>
+      </div>
+    </div>
+
+    <div class="booking-layout">
+      <!-- 달력 -->
+      <div class="panel calendar-panel">
+        <div class="calendar-head">
+          <p class="calendar-range" id="calendarRange">–</p>
+          <p class="calendar-legend">
+            <span class="legend-item"><i class="dot-available" aria-hidden="true"></i>예약 가능</span>
+            <span class="legend-item"><i class="dot-off" aria-hidden="true"></i>휴무</span>
+          </p>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span class="wd sun">일</span><span class="wd">월</span><span class="wd">화</span>
+          <span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd sat">토</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="group" aria-label="예약 날짜 선택 달력"></div>
+        <p class="calendar-hint" id="calendarHint" role="status" aria-live="polite">날짜를 선택해 주세요.</p>
+      </div>
+
+      <!-- 신청서 -->
+      <div class="panel form-panel">
+        <div class="selected-slot" id="selectedSlot" hidden>
+          <p class="selected-slot-label">선택한 수업</p>
+          <p class="selected-slot-value" id="selectedSlotValue">–</p>
+          <p class="selected-slot-sub" id="selectedSlotSub"></p>
+        </div>
+
+        <form id="bookingForm" novalidate autocomplete="on">
+          <div class="field">
+            <label for="name">신청자 성함 <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="name" name="성함" required maxlength="40" placeholder="예: 홍길동" autocomplete="name">
+            <p class="field-error" data-error-for="name"></p>
+          </div>
+
+          <div class="field">
+            <label for="phone">연락처(휴대폰) <span class="req" aria-hidden="true">*</span></label>
+            <input type="tel" id="phone" name="연락처" required inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" autocomplete="tel">
+            <p class="field-error" data-error-for="phone"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="people">신청 인원</label>
+              <select id="people" name="인원">
+                <option value="1">1명</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dateLabel">수업 날짜 <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="dateLabel" name="수업 날짜" readonly placeholder="달력에서 선택">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="place">희망 수업 장소 <span class="optional">(문경 내 기관·주소)</span></label>
+            <input type="text" id="place" name="희망 장소" maxlength="80" placeholder="예: 문경시립중앙도서관 3층, 문경시 ○○복지관">
+            <p class="field-help">문경 지역에서 수업을 받고 싶은 기관·시설이나 주소를 적어 주세요. 비워 두면 협의로 진행합니다.</p>
+          </div>
+
+          <div class="field">
+            <label for="memo">희망 내용 · 메모 <span class="optional">(선택)</span></label>
+            <textarea id="memo" name="메모" rows="3" maxlength="400" placeholder="예: 스마트폰 사진 정리, 키오스크 주문 연습, 컴퓨터 기초부터"></textarea>
+          </div>
+
+          <input type="hidden" id="timeSlot" name="수업 시간" value="">
+          <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">예약 신청서 보내기</button>
+          <p class="form-foot">
+            신청서는 학원 메일로 접수되며, 입력한 정보는 예약 접수·안내 목적으로만 사용합니다.
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- 접수 완료 -->
+    <div class="done-card" id="done" hidden>
+      <div class="done-head">
+        <span class="done-check" aria-hidden="true">✓</span>
+        <div>
+          <h3>예약 신청이 접수되었습니다</h3>
+          <p>학원에서 확인한 뒤 연락드립니다. 아래 버튼으로 내 캘린더에 바로 담아 두세요.</p>
+        </div>
+      </div>
+      <dl class="done-summary" id="doneSummary"></dl>
+      <div class="done-actions">
+        <a class="btn btn-primary" id="gcalBtn" href="#" target="_blank" rel="noopener noreferrer">Google 캘린더에 추가</a>
+        <button type="button" class="btn btn-outline" id="icsBtn">.ics 파일 내려받기</button>
+        <button type="button" class="btn btn-ghost" id="againBtn">새 예약 신청</button>
+      </div>
+      <p class="done-note">아이폰·아웃룩 등 다른 캘린더 앱은 <strong>.ics 파일</strong>을 열면 일정이 추가됩니다.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="my" aria-labelledby="my-title">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" id="my-title">내 신청 내역</h2>
+        <p class="section-desc">이 브라우저에 저장된 신청 내역입니다. 새로고침해도 확인할 수 있어요.</p>
+      </div>
+      <div class="section-tools">
+        <span class="badge" id="myCount">0건</span>
+      </div>
+    </div>
+    <ul class="my-list" id="myList"></ul>
+    <p class="empty-state" id="myEmpty">아직 신청한 예약이 없습니다. 위에서 날짜를 골라 신청해 보세요.</p>
+  </section>
+
+  <section class="wrap section" id="calendar" aria-labelledby="calendar-title">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" id="calendar-title">학원 Google 캘린더</h2>
+        <p class="section-desc">확정된 수업 일정을 캘린더로 함께 봅니다.</p>
+      </div>
+      <div class="section-tools">
+        <a class="btn btn-ghost" id="calOpenLink" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Google 캘린더에서 열기</a>
+      </div>
+    </div>
+    <div class="cal-embed-wrap" id="calEmbedWrap">
+      <div class="cal-placeholder" id="calPlaceholder" hidden>
+        <p><strong>캘린더를 아직 연결하지 않았습니다.</strong></p>
+        <p>위 시간표와 날짜 선택으로 예약해 주세요. 확정 일정은 신청하신 연락처로 안내드립니다.</p>
+      </div>
+      <iframe id="calFrame" title="코딩하루학원 경북도청센터 Google 캘린더" loading="lazy" hidden></iframe>
+    </div>
+    <p class="note">
+      캘린더가 비어 있거나 “액세스 권한이 없습니다”로 보이면 학원 캘린더가 아직 공개로 설정되지 않은 것입니다.
+      예약과 시간표 안내에는 영향이 없으며, 위 시간표를 그대로 이용하시면 됩니다.
+    </p>
+  </section>
+
+  <section class="wrap section section-guide" aria-labelledby="guide-title">
+    <h2 class="section-title" id="guide-title">이용 안내</h2>
+    <ul class="guide-list">
+      <li><strong>수업 시간</strong> 모든 수업은 회당 2시간입니다. 요일별 시작 시각이 다르니 선택한 날짜의 시간을 확인해 주세요.</li>
+      <li><strong>수업 장소</strong> 수업은 문경 지역에서 진행합니다. 신청서에 희망하는 문경 내 기관·주소를 적어 주시면 협의해 안내드립니다.</li>
+      <li><strong>일요일</strong> 일요일은 휴무이며 예약할 수 없습니다.</li>
+      <li><strong>예약 확인</strong> 신청서를 보내면 학원 메일로 접수됩니다. 확인 연락 후 일정이 확정됩니다.</li>
+      <li><strong>개인정보</strong> 성함·연락처는 예약 접수와 안내 목적으로만 사용합니다.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-org">코딩하루학원 경북도청센터</p>
+      <p class="footer-addr">경북 예천군 호명읍 새움3로 20 · 수업 진행: 문경 지역</p>
+    </div>
+    <p class="footer-copy">© <span id="year">2026</span> 코딩하루학원. 경북도청 디지털배움터 시간표 · 수업 예약.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
