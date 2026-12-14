@@ -196,12 +196,11 @@
     renderTimeSlots();
 
     var panel = $("#selectedSlot");
-    panel.hidden = false;
     if (state.selectedStart) {
+      panel.hidden = false;
       applySelectedTime();
     } else {
-      $("#selectedSlotValue").textContent = fmtLong(k) + "  오전 또는 오후를 선택해 주세요";
-      $("#selectedSlotSub").textContent = "오전이나 오후 버튼을 눌러 주세요.";
+      panel.hidden = true;
       $("#dateLabel").value = "";
       $("#timeSlot").value = "";
     }
