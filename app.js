@@ -225,7 +225,7 @@
 
         var desc = day.slots.map(function (s) {
           var st = slotState(k, s);
-          return s.label + " " + (st === "done" ? "확정" : (s.closedReason ? "학원 수업" : s.start));
+          return s.label + " " + ((st === "done" || s.closedReason) ? "확정" : s.start);
         }).join(", ");
         label += " " + desc;
 
