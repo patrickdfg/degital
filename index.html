@@ -4,32 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>디지털배움터 예약</title>
-<meta name="description" content="경북도청 디지털배움터 2시간 수업 시간표와 예약 안내. 날마다 오전 10:00~12:00 또는 오후 12:30~2:30 중 하나를 골라 예약하고, Google 캘린더에 바로 담을 수 있습니다. 수업은 문경 지역에서 진행합니다.">
+<meta name="description" content="경북도청 디지털배움터 2시간 수업 예약. 달력에서 날짜를 고르고 오전 10:00~12:00 또는 오후 12:30~2:30 중 하나를 골라 바로 신청하세요. 수업은 문경 지역에서 진행합니다.">
 <meta name="theme-color" content="#16324f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="디지털배움터 예약">
-<meta property="og:description" content="날짜별 오전·오후 두 시간 중 하나를 골라 예약 → Google 캘린더 추가. 수업은 문경 지역에서 진행합니다.">
+<meta property="og:description" content="날짜별 오전·오후 두 시간 중 하나를 골라 예약. 수업은 문경 지역에서 진행합니다.">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%94%94%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip-link" href="#booking">예약 신청으로 바로가기</a>
+<a class="skip-link" href="#booking">예약으로 바로가기</a>
 
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="#top">
       <span class="brand-mark" aria-hidden="true">디</span>
       <span class="brand-text">
-        <span class="brand-org">코딩하루학원 · 경북도청센터</span>
+        <span class="brand-org">코딩하루학원 경북도청센터</span>
         <span class="brand-name">디지털배움터 예약</span>
       </span>
     </a>
-    <nav class="header-nav" aria-label="주요 메뉴">
-      <a href="#schedule">시간표</a>
-      <a href="#booking">예약 신청</a>
-      <a href="#my">내 신청</a>
-    </nav>
     <button type="button" class="btn btn-ghost btn-share" id="shareTop">
       <span aria-hidden="true">↗</span> 공유
     </button>
@@ -37,95 +32,13 @@
 </header>
 
 <main id="top">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <p class="hero-eyebrow">경상북도 AI·디지털배움터 · 회당 2시간 수업</p>
-      <h1>디지털배움터 예약</h1>
-      <p class="hero-lead">
-        요일마다 오전·오후 두 시간 중 하나를 골라 예약하세요. 확정된 시간은 달력에 '확정'으로 보입니다.
+  <section class="wrap section page" id="booking" aria-labelledby="booking-title">
+    <div class="page-intro">
+      <h1 class="page-title" id="booking-title">디지털배움터 예약</h1>
+      <p class="page-desc">
+        전 국민 누구나 <strong>무료</strong>로 받는 디지털배움터 맞춤 교육입니다.
+        문경 지역 기관·단체·소모임으로 찾아가는 <strong>회당 2시간 무료 출강</strong> 수업입니다.
       </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#booking">예약 신청하기</a>
-        <a class="btn btn-outline" href="#schedule">시간표 보기</a>
-      </div>
-      <ul class="hero-facts">
-        <li><strong>회당 2시간</strong><span>오전·오후 시간 선택</span></li>
-        <li><strong>문경 지역</strong><span>출강·협의 장소 진행</span></li>
-        <li><strong>1명부터</strong><span>인원 직접 입력</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="wrap section section-info" aria-labelledby="info-title">
-    <h2 class="section-title" id="info-title">수업 안내</h2>
-    <div class="info-grid">
-      <article class="info-card">
-        <p class="info-label">운영 · 접수</p>
-        <p class="info-value">코딩하루학원 경북도청센터</p>
-        <p class="info-sub">경북 예천군 호명읍 새움3로 20</p>
-        <p class="info-links">
-          <a href="https://map.naver.com/p/search/%EA%B2%BD%EB%B6%81%20%EC%98%88%EC%B2%9C%EA%B5%B0%20%ED%98%B8%EB%AA%85%EC%9D%8D%20%EC%83%88%EC%9B%803%EB%A1%9C%2020" target="_blank" rel="noopener noreferrer">네이버 지도</a>
-          <span class="dot" aria-hidden="true">·</span>
-          <a href="https://map.kakao.com/?q=%EA%B2%BD%EB%B6%81%20%EC%98%88%EC%B2%9C%EA%B5%B0%20%ED%98%B8%EB%AA%85%EC%9D%8D%20%EC%83%88%EC%9B%803%EB%A1%9C%2020" target="_blank" rel="noopener noreferrer">카카오맵</a>
-        </p>
-      </article>
-
-      <article class="info-card info-card-accent">
-        <p class="info-label">수업 진행 지역</p>
-        <p class="info-value">문경 지역</p>
-        <p class="info-sub">문경시 내 기관·시설 등 협의한 장소에서 진행합니다. 신청서에 희망 장소를 적어 주세요.</p>
-      </article>
-
-      <article class="info-card">
-        <p class="info-label">수업 시간</p>
-        <p class="info-value">회당 2시간</p>
-        <p class="info-sub">월~토 오전 10:00~12:00 · 오후 12:30~2:30 (토요일 오후 2:00~4:00) / 화요일 오후·토요일 오전은 학원 수업 / 일요일 휴무</p>
-      </article>
-
-      <article class="info-card">
-        <p class="info-label">예약 방법</p>
-        <p class="info-value">날짜 선택 → 신청서 제출</p>
-        <p class="info-sub">접수 후 학원에서 확인 연락을 드리고, 확정된 일정은 학원 캘린더에 등록합니다.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="wrap section" id="schedule" aria-labelledby="schedule-title">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title" id="schedule-title">주간 시간표</h2>
-        <p class="section-desc">날마다 오전·오후 두 시간 중 하나를 고릅니다. 확정된 시간은 '확정'으로 표시됩니다.</p>
-      </div>
-      <div class="section-tools">
-        <button type="button" class="btn btn-ghost" id="shareSchedule">
-          <span aria-hidden="true">🔗</span> 시간표 링크 복사
-        </button>
-      </div>
-    </div>
-    <div class="week-grid" id="weekGrid"><!-- JS: 요일 카드 --></div>
-    <p class="note">일요일은 휴무입니다. 공휴일·학원 일정에 따라 수업이 어려울 수 있으며, 그 경우 신청 후 안내드립니다.</p>
-  </section>
-
-  <section class="wrap section" id="confirmed" aria-labelledby="confirmed-title">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title" id="confirmed-title">확정된 수업 일정</h2>
-        <p class="section-desc">이미 예약이 확정된 일정입니다. 시간표를 볼 때 함께 확인해 주세요.</p>
-      </div>
-      <div class="section-tools">
-        <span class="badge badge-ok" id="confirmedCount">0건</span>
-      </div>
-    </div>
-    <ul class="confirmed-list" id="confirmedList"></ul>
-    <p class="empty-state" id="confirmedEmpty" hidden>아직 확정된 예약이 없습니다.</p>
-  </section>
-
-  <section class="wrap section" id="booking" aria-labelledby="booking-title">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title" id="booking-title">날짜 선택 · 예약 신청</h2>
-        <p class="section-desc">원하는 날짜와 시간을 선택하세요. 확정된 시간은 달력에 <strong>확정</strong>으로 표시됩니다.</p>
-      </div>
     </div>
 
     <div class="booking-layout">
@@ -146,14 +59,8 @@
         <p class="calendar-hint" id="calendarHint" role="status" aria-live="polite">날짜를 선택해 주세요.</p>
       </div>
 
-      <!-- 신청서 -->
+      <!-- 시간 선택 + 신청서 -->
       <div class="panel form-panel">
-        <div class="selected-slot" id="selectedSlot" hidden>
-          <p class="selected-slot-label">선택한 수업</p>
-          <p class="selected-slot-value" id="selectedSlotValue">–</p>
-          <p class="selected-slot-sub" id="selectedSlotSub"></p>
-        </div>
-
         <div class="timeslot-block" id="timeslots">
           <div class="timeslot-head">
             <p class="timeslot-title">수업 시간 선택</p>
@@ -161,20 +68,27 @@
           </div>
           <p class="timeslot-sub" id="timeslotHint">달력에서 날짜를 먼저 선택해 주세요.</p>
           <div class="timeslot-slots" id="timeSlots" role="group" aria-label="수업 시간 선택"></div>
-          <p class="timeslot-note">날마다 오전·오후 두 시간 중 하나를 고릅니다. 이미 확정된 시간은 <strong>확정</strong>으로 눌러지지 않습니다. 화요일 오후·토요일 오전은 학원 수업으로 늘 확정입니다.</p>
+          <p class="timeslot-note">이미 확정된 시간은 <strong>확정</strong>으로 눌러지지 않습니다. 화요일 오후·토요일 오전은 학원 수업으로 늘 확정입니다.</p>
+        </div>
+
+        <div class="selected-slot" id="selectedSlot" hidden>
+          <p class="selected-slot-label">선택한 수업</p>
+          <p class="selected-slot-value" id="selectedSlotValue">–</p>
+          <p class="selected-slot-sub" id="selectedSlotSub"></p>
         </div>
 
         <form id="bookingForm" novalidate autocomplete="on">
-          <div class="field">
-            <label for="name">신청자 성함 <span class="req" aria-hidden="true">*</span></label>
-            <input type="text" id="name" name="성함" required maxlength="40" placeholder="예: 홍길동" autocomplete="name">
-            <p class="field-error" data-error-for="name"></p>
-          </div>
-
-          <div class="field">
-            <label for="phone">연락처(휴대폰) <span class="req" aria-hidden="true">*</span></label>
-            <input type="tel" id="phone" name="연락처" required inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" autocomplete="tel">
-            <p class="field-error" data-error-for="phone"></p>
+          <div class="field-row">
+            <div class="field">
+              <label for="name">신청자 성함 <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="name" name="성함" required maxlength="40" placeholder="예: 홍길동" autocomplete="name">
+              <p class="field-error" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label for="phone">연락처(휴대폰) <span class="req" aria-hidden="true">*</span></label>
+              <input type="tel" id="phone" name="연락처" required inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" autocomplete="tel">
+              <p class="field-error" data-error-for="phone"></p>
+            </div>
           </div>
 
           <div class="field-row">
@@ -184,10 +98,10 @@
                 <input type="number" id="people" name="인원" min="1" max="30" step="1" value="1" inputmode="numeric" aria-describedby="peopleHelp">
                 <span class="suffix">명</span>
               </div>
-              <p class="field-help" id="peopleHelp">1명부터 입력할 수 있습니다. (예: 1, 5, 12)</p>
+              <p class="field-help" id="peopleHelp">1명부터 입력할 수 있습니다.</p>
             </div>
             <div class="field">
-              <label for="dateLabel">수업 날짜 <span class="req" aria-hidden="true">*</span></label>
+              <label for="dateLabel">수업 날짜 · 시간 <span class="req" aria-hidden="true">*</span></label>
               <input type="text" id="dateLabel" name="수업 날짜" readonly placeholder="달력에서 선택">
             </div>
           </div>
@@ -195,12 +109,12 @@
           <div class="field">
             <label for="place">희망 수업 장소 <span class="optional">(문경 내 기관·주소)</span></label>
             <input type="text" id="place" name="희망 장소" maxlength="80" placeholder="예: 문경시립중앙도서관 3층, 문경시 ○○복지관">
-            <p class="field-help">문경 지역에서 수업을 받고 싶은 기관·시설이나 주소를 적어 주세요. 비워 두면 협의로 진행합니다.</p>
+            <p class="field-help">비워 두면 협의로 진행합니다.</p>
           </div>
 
           <div class="field">
             <label for="memo">희망 내용 · 메모 <span class="optional">(선택)</span></label>
-            <textarea id="memo" name="메모" rows="3" maxlength="400" placeholder="예: 스마트폰 사진 정리, 키오스크 주문 연습, 컴퓨터 기초부터"></textarea>
+            <textarea id="memo" name="메모" rows="2" maxlength="400" placeholder="예: 스마트폰 사진 정리, 키오스크 주문 연습"></textarea>
           </div>
 
           <input type="hidden" id="timeSlot" name="수업 시간" value="">
@@ -235,29 +149,21 @@
     </div>
   </section>
 
-  <section class="wrap section" id="my" aria-labelledby="my-title">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title" id="my-title">내 신청 내역</h2>
-        <p class="section-desc">이 브라우저에 저장된 신청 내역입니다. 새로고침해도 확인할 수 있어요.</p>
-      </div>
-      <div class="section-tools">
-        <span class="badge" id="myCount">0건</span>
-      </div>
+  <section class="wrap section section-compact" id="confirmed" aria-labelledby="confirmed-title" hidden>
+    <div class="compact-head">
+      <h2 class="compact-title" id="confirmed-title">확정된 수업</h2>
+      <span class="badge badge-ok" id="confirmedCount">0건</span>
     </div>
-    <ul class="my-list" id="myList"></ul>
-    <p class="empty-state" id="myEmpty">아직 신청한 예약이 없습니다. 위에서 날짜를 골라 신청해 보세요.</p>
+    <ul class="confirmed-list" id="confirmedList"></ul>
   </section>
 
-  <section class="wrap section section-guide" aria-labelledby="guide-title">
-    <h2 class="section-title" id="guide-title">이용 안내</h2>
-    <ul class="guide-list">
-      <li><strong>수업 시간</strong> 월~토요일마다 오전 10:00~12:00, 오후 12:30~2:30(토요일 오후 2:00~4:00) 두 시간 중 하나를 고릅니다. 화요일 오후·토요일 오전은 학원 수업으로 확정되어 있습니다.</li>
-      <li><strong>수업 장소</strong> 수업은 문경 지역에서 진행합니다. 신청서에 희망하는 문경 내 기관·주소를 적어 주시면 협의해 안내드립니다.</li>
-      <li><strong>일요일</strong> 일요일은 휴무이며 예약할 수 없습니다.</li>
-      <li><strong>예약 확인</strong> 신청서를 보내면 학원 메일로 접수됩니다. 확인 연락 후 일정이 확정됩니다.</li>
-      <li><strong>개인정보</strong> 성함·연락처는 예약 접수와 안내 목적으로만 사용합니다.</li>
-    </ul>
+  <section class="wrap section section-compact" id="my" aria-labelledby="my-title" hidden>
+    <div class="compact-head">
+      <h2 class="compact-title" id="my-title">내가 신청한 내역</h2>
+      <span class="badge" id="myCount">0건</span>
+    </div>
+    <ul class="my-list" id="myList"></ul>
+    <p class="compact-note">이 브라우저에 저장됩니다. 접수된 예약 자체는 학원에서 확인합니다.</p>
   </section>
 </main>
 

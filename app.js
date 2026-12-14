@@ -84,96 +84,24 @@
   }
 
   function renderConfirmed() {
+    var sec = $("#confirmed");
     var ul = $("#confirmedList");
-    var empty = $("#confirmedEmpty");
     $("#confirmedCount").textContent = state.confirmed.length + "건";
 
     if (!state.confirmed.length) {
       ul.innerHTML = "";
-      empty.hidden = false;
+      if (sec) sec.hidden = true;
       return;
     }
-    empty.hidden = true;
+    if (sec) sec.hidden = false;
     ul.innerHTML = state.confirmed.map(function (b) {
-      var d = parseKey(b.date);
       return (
         '<li class="confirmed-item">' +
-          '<div class="confirmed-date" aria-hidden="true">' +
-            '<span class="confirmed-md">' + (d.getMonth() + 1) + "." + pad(d.getDate()) + "</span>" +
-            '<span class="confirmed-wd">' + WD[d.getDay()] + "</span>" +
-          "</div>" +
-          '<div class="confirmed-body">' +
-            '<p class="confirmed-time">' + esc(rangeLabel(b.start, b.end)) +
-              ' <span class="chip chip-ok">' + esc(b.note || "예약 확정") + "</span></p>" +
-            '<p class="confirmed-place">' + esc(b.place || cfg.classArea.fallbackPlace) + "</p>" +
-            '<p class="confirmed-sub">' + esc(fmtLong(b.date)) + " · " + hoursOf(b.start, b.end) + "시간</p>" +
-          "</div>" +
+          '<span class="confirmed-when">' + esc(fmtShort(b.date)) + " " + esc(rangeLabel(b.start, b.end)) + "</span>" +
+          '<span class="confirmed-where">' + esc(b.place || cfg.classArea.fallbackPlace) + "</span>" +
         "</li>"
       );
     }).join("");
-  }
-
-  /* ---------- 주간 시간표 카드 ---------- */
-  function nextAvailableForDow(dow) {
-    for (var i = 0; i < 400; i++) {
-      var d = addDays(state.today, i);
-      if (d.getDay() !== dow) continue;
-      if (isBookable(d)) return d;
-    }
-    return null;
-  }
-
-  function renderWeekGrid() {
-    var order = [1, 2, 3, 4, 5, 6, 0];
-    var html = order.map(function (dow) {
-      var day = dayOf(dow);
-      if (!day) {
-        return (
-          '<article class="week-card week-card-off">' +
-            '<div class="week-card-top"><span class="week-name">일요일</span><span class="chip chip-muted">휴무</span></div>' +
-            '<p class="week-time week-time-off">수업 없음</p>' +
-            '<p class="week-meta">일요일은 예약할 수 없습니다.</p>' +
-          "</article>"
-        );
-      }
-      var next = nextAvailableForDow(dow);
-      var confirmedHere = state.confirmed.filter(function (b) {
-        return parseKey(b.date).getDay() === dow && parseKey(b.date) >= state.today;
-      });
-      var meta = next
-        ? "가장 빠른 날짜 " + fmtShort(keyOf(next)) + " · 4주간 " + availableCountForDow(dow) + "회"
-        : "4주 안에 예약 가능한 날짜가 없습니다";
-      var confLine = confirmedHere.length
-        ? '<p class="week-confirmed">확정 ' + confirmedHere.length + "건 · " +
-          confirmedHere.slice(0, 2).map(function (b) { return fmtShort(b.date) + " " + (b.start === "10:00" ? "오전" : "오후"); }).join(", ") + "</p>"
-        : "";
-
-      var times = '<ul class="week-slots">' + day.slots.map(function (s) {
-        var closed = !!s.closedReason;
-        return '<li class="week-slot' + (closed ? " is-off" : "") + '">' +
-          '<span class="week-slot-label">' + esc(s.label) + "</span>" +
-          '<span class="week-slot-time">' + esc(slotShort(s)) + "</span>" +
-          '<span class="week-slot-state">' + (closed ? esc(s.closedReason) : "예약 가능") + "</span>" +
-        "</li>";
-      }).join("") + "</ul>";
-
-      return (
-        '<article class="week-card" data-dow="' + dow + '">' +
-          '<div class="week-card-top"><span class="week-name">' + day.label + '</span><span class="chip chip-soft">회당 2시간</span></div>' +
-          times +
-          '<p class="week-meta">' + meta + "</p>" +
-          confLine +
-          '<button type="button" class="btn btn-soft btn-block" data-book-dow="' + dow + '"' + (next ? "" : " disabled") + ">이 요일로 예약</button>" +
-        "</article>"
-      );
-    }).join("");
-    $("#weekGrid").innerHTML = html;
-  }
-
-  function availableCountForDow(dow) {
-    return state.gridDays.filter(function (d) {
-      return d.getDay() === dow && isBookable(d);
-    }).length;
   }
 
   /* ---------- 달력 ---------- */
@@ -407,13 +335,13 @@
     var arr = loadStore().sort(function (a, b) { return (b.createdAt || "").localeCompare(a.createdAt || ""); });
     $("#myCount").textContent = arr.length + "건";
     var list = $("#myList");
-    var empty = $("#myEmpty");
+    var sec = $("#my");
     if (!arr.length) {
       list.innerHTML = "";
-      empty.hidden = false;
+      if (sec) sec.hidden = true;
       return;
     }
-    empty.hidden = true;
+    if (sec) sec.hidden = false;
     list.innerHTML = arr.map(function (r) {
       return (
         '<li class="my-item" data-id="' + esc(r.id) + '">' +
@@ -815,16 +743,6 @@
       selectDate(cell.getAttribute("data-date"));
     });
 
-    $("#weekGrid").addEventListener("click", function (ev) {
-      var btn = ev.target.closest("[data-book-dow]");
-      if (!btn) return;
-      var dow = Number(btn.getAttribute("data-book-dow"));
-      var target = nextAvailableForDow(dow);
-      if (!target) return;
-      selectDate(keyOf(target));
-      scrollToBooking();
-    });
-
     $("#bookingForm").addEventListener("submit", handleSubmit);
 
     $("#timeSlots").addEventListener("click", function (ev) {
@@ -845,12 +763,6 @@
     });
 
     $("#shareTop").addEventListener("click", function () { sharePage("page"); });
-    $("#shareSchedule").addEventListener("click", function () {
-      copyText(shareUrl("schedule"))
-        .then(function () { toast("시간표 링크를 복사했습니다. 카카오톡에 붙여넣으세요."); })
-        .catch(function () { toast("주소창의 링크를 복사해 주세요."); });
-    });
-
     $("#myList").addEventListener("click", function (ev) {
       var del = ev.target.closest("[data-del]");
       var ics = ev.target.closest("[data-ics]");
@@ -879,7 +791,6 @@
   function init() {
     initConfirmed();
     buildCalendar();
-    renderWeekGrid();
     renderConfirmed();
     renderMy();
     renderTimeSlots();

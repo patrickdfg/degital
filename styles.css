@@ -207,6 +207,19 @@ ul { padding: 0; list-style: none; }
 .info-links { margin-top: 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .info-links .dot { color: var(--line-strong); }
 
+
+/* ---------- 간결한 페이지 구성 ---------- */
+.page { padding-top: 24px; }
+.page-intro { margin-bottom: 18px; }
+.page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--navy); }
+.page-desc { margin-top: 8px; max-width: 660px; color: var(--muted); font-size: 14.5px; line-height: 1.65; word-break: keep-all; }
+.page-desc strong { color: var(--blue-dark); font-weight: 800; }
+
+.section-compact { padding-top: 30px; }
+.compact-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.compact-title { font-size: 15px; font-weight: 800; color: var(--navy); }
+.compact-note { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+
 /* ---------- 주간 시간표 ---------- */
 .week-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .week-card {
@@ -244,8 +257,14 @@ ul { padding: 0; list-style: none; }
 .week-card .btn { margin-top: auto; }
 
 /* ---------- 확정 일정 ---------- */
-.confirmed-list { display: grid; gap: 12px; }
+.confirmed-list { display: grid; gap: 6px; }
 .confirmed-item {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 8px 12px; border-radius: 10px;
+  font-size: 13px; background: #f6fdfb; border: 1px solid #bfe6de;
+}
+.confirmed-when { font-weight: 800; color: var(--navy); }
+.confirmed-where { color: var(--muted); font-size: 12px; }
+.confirmed-item-legacy {
   display: flex; gap: 16px; align-items: center;
   background: #fff; border: 1px solid #cbeae4; border-left: 5px solid var(--teal);
   border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
@@ -522,6 +541,9 @@ ul { padding: 0; list-style: none; }
   .hero-actions .btn { flex: 1 1 46%; }
 
   .section { padding: 34px 16px 0; }
+  .page { padding-top: 18px; }
+  .page-title { font-size: 22px; }
+  .page-desc { font-size: 13.5px; }
   .section-title { font-size: 20px; }
   .info-grid { grid-template-columns: 1fr; gap: 10px; }
   .info-card { padding: 15px 16px; }
