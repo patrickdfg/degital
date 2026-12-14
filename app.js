@@ -68,7 +68,8 @@
     selectedDate: null,      // YYYY-MM-DD
     selectedStart: null,     // "16:00"
     confirmed: [],           // [{date,start,end,place,note}]
-    confirmedByDate: {}
+    confirmedByDate: {},
+    blockedByDate: {}        // 개인/외부 일정으로 잠근 날짜·시간 (이름은 표시하지 않음)
   };
 
   /* ---------- 확정 예약 ---------- */
@@ -80,6 +81,11 @@
     state.confirmedByDate = {};
     list.forEach(function (b) {
       (state.confirmedByDate[b.date] = state.confirmedByDate[b.date] || []).push(b);
+    });
+
+    state.blockedByDate = {};
+    (cfg.blockedSlots || []).forEach(function (b) {
+      (state.blockedByDate[b.date] = state.blockedByDate[b.date] || []).push(b);
     });
   }
 
@@ -157,10 +163,10 @@
         }).join(", ");
         label += " " + desc;
 
-        if (past || !isBookable(d)) {
+        if (past) {
           classes += " is-past";
           label += " 지난 시간";
-        } else if (capacityByDate[k]) {
+        } else if (!isBookable(d) || capacityByDate[k]) {
           classes += " is-full";
           label += " 예약 마감";
         } else {
@@ -217,10 +223,18 @@
     });
   }
 
+  /* 개인·외부 일정이 잡힌 시간인지 (사이트에는 이유를 표시하지 않음) */
+  function overlapsBlocked(dateKey, startM, endM) {
+    return (state.blockedByDate[dateKey] || []).some(function (b) {
+      return startM < mins(b.end) && mins(b.start) < endM;
+    });
+  }
+
   /* 슬롯 상태: open(예약 가능) · done(확정) · closed(학원 수업) · past(지난 시간) */
   function slotState(dateKey, slot) {
     if (slot.closedReason) return "closed";
     if (overlapsConfirmed(dateKey, mins(slot.start), mins(slot.end))) return "done";
+    if (overlapsBlocked(dateKey, mins(slot.start), mins(slot.end))) return "done";
     var d = parseKey(dateKey);
     if (d < state.today) return "past";
     if (d.getTime() === state.today.getTime() && mins(slot.start) <= nowMins()) return "past";
