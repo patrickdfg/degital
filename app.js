@@ -6,6 +6,7 @@
   "use strict";
 
   var cfg = window.SITE_CONFIG;
+  var SLOT = cfg.slotMinutes || 120;   // 회당 수업 시간(분) — 2시간 고정
   var STORE_KEY = "baeumteo.reservations.v1";
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
   var MS_DAY = 86400000;
@@ -32,18 +33,17 @@
     });
   }
   function dayOf(dow) { return cfg.schedule[dow] || null; }
-  function daySlots(dow, duration) {
+  function daySlots(dow) {
     var d = dayOf(dow);
-    return (d && d.slots && d.slots[duration]) ? d.slots[duration].slice() : [];
+    return (d && d.slots) ? d.slots.slice() : [];
   }
   function dayWindow(dow) {
     var d = dayOf(dow);
     if (!d) return null;
-    var starts = (d.slots[120] || []).concat(d.slots[180] || []);
+    var starts = daySlots(dow);
     if (!starts.length) return null;
     var startMin = Math.min.apply(null, starts.map(mins));
-    var ends = (d.slots[120] || []).map(function (x) { return mins(x) + 120; })
-      .concat((d.slots[180] || []).map(function (x) { return mins(x) + 180; }));
+    var ends = starts.map(function (x) { return mins(x) + SLOT; });
     return { start: formatHM(startMin), end: formatHM(Math.max.apply(null, ends)) };
   }
   function formatHM(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
@@ -76,7 +76,6 @@
     gridDays: [],
     selectedDate: null,      // YYYY-MM-DD
     selectedStart: null,     // "16:00"
-    duration: (cfg.defaultDuration || 120),
     confirmed: [],           // [{date,start,end,place,note}]
     confirmedByDate: {}
   };
@@ -172,7 +171,7 @@
 
       return (
         '<article class="week-card" data-dow="' + dow + '">' +
-          '<div class="week-card-top"><span class="week-name">' + day.label + '</span><span class="chip chip-soft">2·3시간</span></div>' +
+          '<div class="week-card-top"><span class="week-name">' + day.label + '</span><span class="chip chip-soft">회당 2시간</span></div>' +
           times +
           '<p class="week-meta">' + meta + "</p>" +
           confLine +
@@ -195,7 +194,7 @@
     if (!dayOf(dow)) return false;
     if (d < state.today) return false;
     var isToday = d.getTime() === state.today.getTime();
-    var starts = daySlots(dow, 120).concat(daySlots(dow, 180));
+    var starts = daySlots(dow);
     return starts.some(function (s) { return !(isToday && mins(s) <= nowMins()); });
   }
 
@@ -275,7 +274,7 @@
     if (state.selectedStart) {
       applySelectedTime();
     } else {
-      $("#selectedSlotValue").textContent = fmtLong(k) + "  " + durLabel(state.duration / 60) + " 수업";
+      $("#selectedSlotValue").textContent = fmtLong(k) + "  " + durLabel(SLOT / 60) + " 수업";
       $("#selectedSlotSub").textContent = "아래에서 수업 시간을 선택해 주세요.";
       $("#dateLabel").value = "";
       $("#timeSlot").value = "";
@@ -307,12 +306,12 @@
     var day = dayOf(d.getDay());
     var isToday = d.getTime() === state.today.getTime();
     var available = 0;
-    var starts = daySlots(d.getDay(), state.duration).sort(function (a, b) { return mins(a) - mins(b); });
+    var starts = daySlots(d.getDay()).sort(function (a, b) { return mins(a) - mins(b); });
 
     function buttonHtml(s) {
       var startM = mins(s);
-      var endH = formatHM(startM + state.duration);
-      var closed = overlapsConfirmed(k, startM, startM + state.duration);
+      var endH = formatHM(startM + SLOT);
+      var closed = overlapsConfirmed(k, startM, startM + SLOT);
       var past = isToday && startM <= nowMins();
       var cls = "time-btn";
       if (state.selectedStart === s) cls += " is-selected";
@@ -344,7 +343,7 @@
         var josa = group === "오전" ? "은" : "는";
         var msg;
         if (!windows[group]) msg = group + josa + " 학원 수업으로 예약할 수 없습니다.";
-        else msg = group + josa + " " + durLabel(state.duration / 60) + " 수업을 운영하지 않습니다.";
+        else msg = group + josa + " " + durLabel(SLOT / 60) + " 수업을 운영하지 않습니다.";
         return html +
           '<div class="slot-group">' +
             '<p class="slot-group-title"><span>' + title + "</span></p>" +
@@ -359,7 +358,7 @@
     }, "");
 
     hint.textContent = available
-      ? fmtShort(k) + " · " + durLabel(state.duration / 60) + " 수업 시간을 선택해 주세요."
+      ? fmtShort(k) + " · " + durLabel(SLOT / 60) + " 수업 시간을 선택해 주세요."
       : "이 날은 선택 가능한 시간이 없습니다. 다른 날짜나 수업 시간을 골라 주세요.";
   }
 
@@ -367,8 +366,8 @@
     var k = state.selectedDate;
     var start = state.selectedStart;
     if (!k || !start) return;
-    var end = addMin(start, state.duration);
-    var hours = durLabel(state.duration / 60);
+    var end = addMin(start, SLOT);
+    var hours = durLabel(SLOT / 60);
 
     $("#selectedSlot").hidden = false;
     $("#selectedSlotValue").textContent = fmtLong(k) + "  " + rangeLabel(start, end);
@@ -391,31 +390,6 @@
     applySelectedTime();
     $("#timeslotHint").classList.remove("is-error");
     clearFormStatus();
-  }
-
-  function setDuration(minutes) {
-    state.duration = minutes;
-    Array.prototype.forEach.call(document.querySelectorAll("#durToggle button"), function (b) {
-      b.classList.toggle("is-active", Number(b.getAttribute("data-dur")) === minutes);
-    });
-    if (state.selectedStart && state.selectedDate) {
-      var startM = mins(state.selectedStart);
-      var d = parseKey(state.selectedDate);
-      var closed = overlapsConfirmed(state.selectedDate, startM, startM + minutes);
-      var past = d.getTime() === state.today.getTime() && startM <= nowMins();
-      var allowed = daySlots(d.getDay(), minutes).indexOf(state.selectedStart) !== -1;
-      if (closed || past || !allowed) state.selectedStart = null;
-    }
-    renderTimeSlots();
-    if (state.selectedDate) {
-      if (state.selectedStart) applySelectedTime();
-      else {
-        $("#selectedSlotValue").textContent = fmtLong(state.selectedDate) + "  " + durLabel(minutes / 60) + " 수업";
-        $("#selectedSlotSub").textContent = "아래에서 수업 시간을 선택해 주세요.";
-        $("#dateLabel").value = "";
-        $("#timeSlot").value = "";
-      }
-    }
   }
 
   function scrollToBooking() {
@@ -678,7 +652,7 @@
 
     var dateKey = state.selectedDate;
     var start = state.selectedStart;
-    var end = addMin(start, state.duration);
+    var end = addMin(start, SLOT);
     var hours = hoursOf(start, end);
     var place = data.place || cfg.classArea.fallbackPlace;
     var btn = $("#submitBtn");
@@ -802,7 +776,7 @@
     var url = shareUrl(which);
     var shareData = {
       title: "경북도청 디지털배움터 시간표 · 수업 예약",
-      text: "디지털배움터 2·3시간 수업 시간표와 예약 안내입니다. (수업 진행: 문경 지역)",
+      text: "디지털배움터 2시간 수업 시간표와 예약 안내입니다. (수업 진행: 문경 지역)",
       url: url
     };
     if (navigator.share) {
@@ -877,12 +851,6 @@
       var btn = ev.target.closest("[data-start]");
       if (!btn || btn.disabled) return;
       selectTime(btn.getAttribute("data-start"));
-    });
-
-    $("#durToggle").addEventListener("click", function (ev) {
-      var btn = ev.target.closest("[data-dur]");
-      if (!btn) return;
-      setDuration(Number(btn.getAttribute("data-dur")));
     });
 
     $("#people").addEventListener("input", function () {

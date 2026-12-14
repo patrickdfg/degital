@@ -369,17 +369,6 @@ ul { padding: 0; list-style: none; }
 .timeslot-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
 .timeslot-note strong { color: var(--red); }
 
-.dur-toggle {
-  display: inline-flex; padding: 3px; gap: 3px;
-  background: #eef2f8; border-radius: 999px;
-}
-.dur-toggle button {
-  font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--muted);
-  border: 0; background: transparent; padding: 6px 13px; border-radius: 999px;
-  cursor: pointer; min-height: 34px;
-}
-.dur-toggle button.is-active { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 4px rgba(16, 36, 64, .14); }
-
 .timeslot-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 8px;
