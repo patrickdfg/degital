@@ -356,6 +356,68 @@ ul { padding: 0; list-style: none; }
 .inline-link { text-decoration: underline; font-weight: 800; }
 .form-foot { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
+/* ---------- 시간 슬롯 ---------- */
+.timeslot-block {
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  background: #fbfcfe; margin-bottom: 14px;
+}
+.timeslot-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.timeslot-title { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+.timeslot-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.timeslot-sub.is-error { color: var(--red); font-weight: 700; }
+.timeslot-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+.timeslot-note strong { color: var(--red); }
+
+.dur-toggle {
+  display: inline-flex; padding: 3px; gap: 3px;
+  background: #eef2f8; border-radius: 999px;
+}
+.dur-toggle button {
+  font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--muted);
+  border: 0; background: transparent; padding: 6px 13px; border-radius: 999px;
+  cursor: pointer; min-height: 34px;
+}
+.dur-toggle button.is-active { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 4px rgba(16, 36, 64, .14); }
+
+.timeslot-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 8px; margin-top: 10px;
+}
+.time-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 8px; min-height: 58px;
+  background: #fff; border: 1px solid var(--line-strong); border-radius: 11px;
+  font-family: inherit; cursor: pointer; transition: border-color .12s, background .12s, box-shadow .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.time-range { font-size: 13.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; white-space: nowrap; }
+.time-tags { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.time-badge {
+  font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px;
+  background: var(--blue); color: #fff;
+}
+.time-badge.is-closed-badge { background: #fde8e6; color: var(--red); }
+.time-badge.is-muted { background: #eef1f6; color: var(--muted); }
+
+.time-btn:hover:not(:disabled) { border-color: #a9c5f5; background: #f8fbff; }
+.time-btn.is-regular { border-color: #c9dcf9; background: #f4f8ff; }
+.time-btn.is-selected {
+  border-color: var(--blue); background: var(--blue); box-shadow: 0 8px 18px rgba(29, 78, 216, .25);
+}
+.time-btn.is-selected .time-range { color: #fff; }
+.time-btn.is-selected .time-badge { background: #fff; color: var(--blue-dark); }
+.time-btn.is-closed, .time-btn.is-past { background: #f7f8fa; border-style: dashed; cursor: not-allowed; }
+.time-btn.is-closed .time-range, .time-btn.is-past .time-range { color: #b3becc; text-decoration: line-through; }
+.time-btn.is-closed .time-badge { background: #fde8e6; color: var(--red); }
+
+/* 숫자 입력 + 단위 */
+.input-suffix { position: relative; display: flex; align-items: center; }
+.input-suffix input { padding-right: 42px; }
+.input-suffix .suffix {
+  position: absolute; right: 14px; font-size: 13.5px; font-weight: 700; color: var(--muted);
+  pointer-events: none;
+}
+
 /* ---------- 완료 카드 ---------- */
 .done-card {
   margin-top: 16px; background: #fff; border: 1px solid #cbeae4; border-radius: 18px;

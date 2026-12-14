@@ -34,9 +34,12 @@ window.SITE_CONFIG = {
      응답 형식: { "booked": [ { "date": "2026-12-17", "count": 4, "capacity": 4 } ] } */
   appsScriptUrl: "",
 
-  /* 예약 창(오늘부터 몇 주) · 최대 인원 */
+  /* 예약 창(오늘부터 몇 주) · 회당 수업 시간(분) 후보 · 시간 슬롯 후보 */
   bookingWeeks: 4,
-  maxPeople: 4,
+  durationOptions: [120, 180],
+  defaultDuration: 120,
+  maxPeople: 30,
+  slotCandidates: ["10:00", "13:00", "14:00", "15:00", "16:00", "16:30", "18:00"],
 
   /* 요일별 수업 시간 (0=일요일 … 6=토요일). null 이면 휴무. */
   schedule: {
