@@ -910,7 +910,6 @@ body.is-locked { overflow: hidden; }
   .slot-btn-label, .slot-btn-time { font-size: 16px; }
   .slot-btn-state { font-size: 12px; }
   .field label { font-size: 14px; }
-  .field-row-when { grid-template-columns: 150px minmax(0, 1fr); }
   .selected-slot-value { font-size: 17px; }
 
   /* 홍보 안내: 두 리플렛의 높이가 비슷해지도록 폭 비율을 잡아 두 장이 나란히 균형을 이룬다 */
