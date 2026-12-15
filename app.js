@@ -831,3 +831,184 @@
     init();
   }
 })();
+
+/* ==========================================================================
+   상단 카테고리 탭(수업 예약 / 홍보 안내) + 리플렛 크게 보기
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+  var panels = {
+    booking: document.getElementById("panelBooking"),
+    promo: document.getElementById("panelPromo")
+  };
+  if (!tabButtons.length || !panels.booking || !panels.promo) return;
+
+  var current = "booking";
+
+  function activate(name, opts) {
+    if (!panels[name]) name = "booking";
+    var changed = name !== current;
+    current = name;
+
+    tabButtons.forEach(function (btn) {
+      var on = btn.getAttribute("data-tab") === name;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.tabIndex = on ? 0 : -1;
+    });
+
+    Object.keys(panels).forEach(function (key) {
+      panels[key].hidden = key !== name;
+    });
+
+    if (opts && opts.hash) {
+      var hash = "#" + (name === "booking" ? "booking" : "promo");
+      if (location.hash !== hash) {
+        try { history.replaceState(null, "", hash); } catch (e) { /* 무시 */ }
+      }
+    }
+
+    if (!changed) return;
+    if (opts && opts.silent) return;
+
+    // 탭을 바꾸면 화면 맨 위부터 보여 준다.
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      window.scrollTo(0, 0);
+    }
+    if (opts && opts.focus) {
+      var target = document.getElementById(name === "booking" ? "booking-title" : "promo-title");
+      if (target) {
+        target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  tabButtons.forEach(function (btn, i) {
+    btn.addEventListener("click", function () {
+      activate(btn.getAttribute("data-tab"), { hash: true });
+    });
+    btn.addEventListener("keydown", function (ev) {
+      var next = null;
+      if (ev.key === "ArrowRight") next = tabButtons[(i + 1) % tabButtons.length];
+      else if (ev.key === "ArrowLeft") next = tabButtons[(i - 1 + tabButtons.length) % tabButtons.length];
+      else if (ev.key === "Home") next = tabButtons[0];
+      else if (ev.key === "End") next = tabButtons[tabButtons.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      next.focus();
+      activate(next.getAttribute("data-tab"), { hash: true });
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll("[data-goto]")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activate(btn.getAttribute("data-goto"), { hash: true });
+    });
+  });
+
+  function fromHash() {
+    if (location.hash === "#promo") activate("promo", { silent: true });
+    else if (location.hash === "#booking") activate("booking", { silent: true });
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+
+  /* ---------- 리플렛 크게 보기 ---------- */
+  var thumbs = Array.prototype.slice.call(document.querySelectorAll("[data-zoom]"));
+  if (!thumbs.length) return;
+
+  var box = null, img = null, caption = null, counter = null, orig = null;
+  var prevBtn = null, nextBtn = null, closeBtn = null;
+  var items = thumbs.map(function (btn) {
+    return {
+      src: btn.getAttribute("data-zoom"),
+      caption: btn.getAttribute("data-caption") || "",
+      button: btn
+    };
+  });
+  var index = 0, lastFocus = null;
+
+  function build() {
+    box = document.createElement("div");
+    box.className = "lightbox";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "리플렛 크게 보기");
+    box.hidden = true;
+    box.innerHTML =
+      '<button type="button" class="lightbox-close" aria-label="닫기">✕</button>' +
+      '<button type="button" class="lightbox-nav lightbox-prev" aria-label="이전 이미지">‹</button>' +
+      '<img class="lightbox-img" alt="">' +
+      '<button type="button" class="lightbox-nav lightbox-next" aria-label="다음 이미지">›</button>' +
+      '<div class="lightbox-foot">' +
+        '<p class="lightbox-caption"></p>' +
+        '<a class="lightbox-orig" target="_blank" rel="noopener noreferrer">원본 크기로 열기</a>' +
+      '</div>';
+    document.body.appendChild(box);
+
+    img = box.querySelector(".lightbox-img");
+    caption = box.querySelector(".lightbox-caption");
+    orig = box.querySelector(".lightbox-orig");
+    closeBtn = box.querySelector(".lightbox-close");
+    prevBtn = box.querySelector(".lightbox-prev");
+    nextBtn = box.querySelector(".lightbox-next");
+
+    closeBtn.addEventListener("click", close);
+    prevBtn.addEventListener("click", function () { show(index - 1); });
+    nextBtn.addEventListener("click", function () { show(index + 1); });
+    box.addEventListener("click", function (ev) {
+      if (ev.target === box) close();
+    });
+  }
+
+  function show(i) {
+    if (i < 0) i = items.length - 1;
+    if (i >= items.length) i = 0;
+    index = i;
+    var item = items[i];
+    img.src = item.src;
+    img.alt = item.caption;
+    caption.innerHTML = "";
+    caption.appendChild(document.createTextNode(item.caption));
+    var n = document.createElement("span");
+    n.textContent = (i + 1) + " / " + items.length;
+    caption.appendChild(n);
+    orig.href = item.src;
+    var single = items.length < 2;
+    prevBtn.hidden = single;
+    nextBtn.hidden = single;
+  }
+
+  function open(i, opener) {
+    if (!box) build();
+    lastFocus = opener || document.activeElement;
+    show(i);
+    box.hidden = false;
+    document.body.classList.add("is-locked");
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!box) return;
+    box.hidden = true;
+    img.removeAttribute("src");
+    document.body.classList.remove("is-locked");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  thumbs.forEach(function (btn, i) {
+    btn.addEventListener("click", function () { open(i, btn); });
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (!box || box.hidden) return;
+    if (ev.key === "Escape") { ev.preventDefault(); close(); }
+    else if (ev.key === "ArrowRight") { ev.preventDefault(); show(index + 1); }
+    else if (ev.key === "ArrowLeft") { ev.preventDefault(); show(index - 1); }
+  });
+})();

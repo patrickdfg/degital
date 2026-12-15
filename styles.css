@@ -42,7 +42,7 @@ body {
   overflow-wrap: break-word;
 }
 
-section[id], main[id] { scroll-margin-top: 80px; }
+section[id], main[id] { scroll-margin-top: 132px; }
 
 img, iframe { max-width: 100%; }
 
@@ -96,6 +96,24 @@ ul { padding: 0; list-style: none; }
 }
 .header-nav a:hover { background: var(--blue-soft); color: var(--blue-dark); text-decoration: none; }
 .btn-share { flex: 0 0 auto; }
+
+/* ---------- 상단 카테고리 탭 ---------- */
+.header-tabs { padding-bottom: 9px; }
+.tabs {
+  display: inline-flex; gap: 4px; padding: 4px;
+  background: #eaeff7; border: 1px solid var(--line); border-radius: 13px;
+}
+.tab {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  font-family: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.2;
+  color: #4a5b70; padding: 9px 20px; border-radius: 10px; min-height: 40px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.tab:hover { color: var(--navy); background: rgba(255, 255, 255, .6); }
+.tab.is-active { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(16, 36, 64, .16); }
+.tab.is-active:hover { background: #fff; }
 
 /* ---------- 버튼 ---------- */
 .btn {
@@ -506,6 +524,86 @@ ul { padding: 0; list-style: none; }
 }
 .guide-list strong { display: inline-block; min-width: 76px; color: var(--navy); font-weight: 800; }
 
+/* ---------- 홍보 안내(리플렛) ---------- */
+.promo-page { padding-top: 24px; }
+.promo-grid {
+  display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  gap: 18px; align-items: start;
+}
+.promo-card {
+  margin: 0; overflow: hidden; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.promo-thumb {
+  position: relative; display: block; width: 100%; padding: 0; margin: 0;
+  border: 0; background: #eef2f8; cursor: zoom-in; line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.promo-thumb img { display: block; width: 100%; height: auto; }
+.promo-thumb:hover img { opacity: .96; }
+.promo-zoom {
+  position: absolute; right: 10px; bottom: 10px;
+  background: rgba(15, 36, 56, .84); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 1.2;
+  padding: 7px 12px; border-radius: 999px;
+}
+.promo-caption {
+  padding: 11px 15px 13px; font-size: 13px; color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.promo-caption strong { color: var(--navy); font-weight: 800; }
+
+.promo-facts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px;
+}
+.promo-fact {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.promo-fact-label { font-size: 11.5px; font-weight: 800; color: var(--blue-dark); letter-spacing: .01em; }
+.promo-fact-value { margin-top: 4px; font-size: 16px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+.promo-fact-sub { margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+
+.promo-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+.promo-cta .btn { min-height: 50px; padding: 13px 24px; font-size: 15.5px; }
+.promo-note { font-size: 12.5px; color: var(--muted); flex: 1 1 260px; min-width: 0; }
+
+/* ---------- 리플렛 크게 보기(라이트박스) ---------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 120;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(8, 19, 31, .93); padding: 16px;
+}
+.lightbox[hidden] { display: none; }
+.lightbox-img {
+  display: block; max-width: min(1100px, 96vw); max-height: 84vh; width: auto; height: auto;
+  object-fit: contain; background: #fff; border-radius: 8px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .5);
+}
+.lightbox-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
+.lightbox-caption { color: #dbe6f3; font-size: 13.5px; font-weight: 600; text-align: center; }
+.lightbox-caption span { color: #93a8bf; font-weight: 700; margin-left: 6px; }
+.lightbox-orig { color: #bcd4f5; font-size: 12.5px; font-weight: 700; text-decoration: underline; }
+.lightbox-orig:hover { color: #fff; }
+.lightbox-close {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .12); color: #fff; font-size: 18px; font-weight: 700;
+  cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+}
+.lightbox-close:hover { background: rgba(255, 255, 255, .22); }
+.lightbox-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .12); color: #fff; font-size: 26px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+}
+.lightbox-nav:hover { background: rgba(255, 255, 255, .22); }
+.lightbox-nav[hidden] { display: none; }
+.lightbox-prev { left: 12px; }
+.lightbox-next { right: 12px; }
+body.is-locked { overflow: hidden; }
+
 /* ---------- 푸터 ---------- */
 .site-footer { background: var(--navy-deep); color: #c9d6e5; margin-top: 10px; padding: 30px 0 34px; }
 .footer-inner { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
@@ -530,6 +628,7 @@ ul { padding: 0; list-style: none; }
   .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .booking-layout { grid-template-columns: 1fr; }
+  .promo-grid { grid-template-columns: 1fr; }
   .hero h1 { font-size: 31px; }
 }
 
@@ -538,6 +637,10 @@ ul { padding: 0; list-style: none; }
   .wrap { padding: 0 16px; }
   .header-nav { display: none; }
   .header-inner { min-height: 60px; gap: 10px; }
+  .tabs { display: flex; width: 100%; }
+  .tab { flex: 1 1 auto; padding: 9px 10px; font-size: 14px; min-height: 38px; }
+  .header-tabs { padding-bottom: 8px; }
+  section[id], main[id] { scroll-margin-top: 120px; }
   .brand-name { font-size: 14px; }
   .brand-org { font-size: 10.5px; }
   .btn-share { min-height: 40px; padding: 8px 12px; font-size: 13.5px; }
@@ -594,6 +697,20 @@ ul { padding: 0; list-style: none; }
   .footer-inner { flex-direction: column; }
   .footer-copy { align-self: flex-start; }
   .guide-list strong { min-width: 66px; }
+
+  .promo-page { padding-top: 18px; }
+  .promo-grid { gap: 12px; }
+  .promo-facts { grid-template-columns: 1fr; gap: 8px; }
+  .promo-fact { padding: 12px 14px; border-radius: 12px; }
+  .promo-fact-value { font-size: 15px; }
+  .promo-cta .btn { flex: 1 1 100%; }
+  .promo-note { flex: 1 1 100%; font-size: 12px; }
+  .lightbox { padding: 12px; }
+  .lightbox-img { max-height: 76vh; max-width: 100%; }
+  .lightbox-nav { width: 40px; height: 40px; font-size: 22px; }
+  .lightbox-prev { left: 6px; }
+  .lightbox-next { right: 6px; }
+  .lightbox-caption { font-size: 12.5px; }
 }
 
 @media (max-width: 520px) {
@@ -613,6 +730,6 @@ ul { padding: 0; list-style: none; }
 }
 
 @media print {
-  .site-header, .hero-actions, .form-panel, .toast, .btn { display: none !important; }
+  .site-header, .hero-actions, .form-panel, .toast, .btn, .tabs, .lightbox { display: none !important; }
   body { background: #fff; }
 }

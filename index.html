@@ -11,7 +11,7 @@
 <meta property="og:description" content="날짜별 오전·오후 두 시간 중 하나를 골라 예약. 수업은 문경 지역에서 진행합니다.">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%94%94%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=20261215c">
+<link rel="stylesheet" href="styles.css?v=20261215d">
 </head>
 <body>
 <a class="skip-link" href="#booking">예약으로 바로가기</a>
@@ -29,9 +29,17 @@
       <span aria-hidden="true">↗</span> 공유
     </button>
   </div>
+
+  <div class="wrap header-tabs">
+    <div class="tabs" role="tablist" aria-label="화면 선택">
+      <button type="button" class="tab is-active" id="tabBooking" role="tab" aria-selected="true" aria-controls="panelBooking" data-tab="booking">수업 예약</button>
+      <button type="button" class="tab" id="tabPromo" role="tab" aria-selected="false" aria-controls="panelPromo" data-tab="promo" tabindex="-1">홍보 안내</button>
+    </div>
+  </div>
 </header>
 
 <main id="top">
+<div class="tab-panel" id="panelBooking" role="tabpanel" aria-labelledby="tabBooking">
   <section class="wrap section page" id="booking" aria-labelledby="booking-title">
     <div class="page-intro">
       <h1 class="page-title" id="booking-title">AI디지털배움터</h1>
@@ -167,6 +175,61 @@
     <ul class="my-list" id="myList"></ul>
     <p class="compact-note">이 브라우저에만 저장됩니다. 접수된 예약 자체는 담당자가 확인합니다.</p>
   </section>
+</div>
+
+<div class="tab-panel" id="panelPromo" role="tabpanel" aria-labelledby="tabPromo" hidden>
+  <section class="wrap section page promo-page" id="promo" aria-labelledby="promo-title">
+    <div class="page-intro">
+      <h1 class="page-title" id="promo-title">홍보 안내</h1>
+      <p class="page-desc">
+        경상북도 <strong>AI디지털배움터</strong> 안내 리플렛입니다.
+        교육과정과 교육 대상·신청방법, 가까운 거점센터를 한눈에 보실 수 있습니다.
+        이미지를 누르면 <strong>크게 볼 수 있습니다.</strong>
+      </p>
+    </div>
+
+    <div class="promo-grid">
+      <figure class="promo-card">
+        <button type="button" class="promo-thumb" data-zoom="assets/leaflet-1.jpg" data-caption="앞면 · 경상북도 AI디지털배움터 안내" aria-label="리플렛 앞면 크게 보기">
+          <img src="assets/leaflet-1.jpg" alt="경상북도 AI디지털배움터 안내 리플렛 앞면 — 교육과정, 교육일시, 교육대상, 교육문의" width="1448" height="2048" loading="lazy" decoding="async">
+          <span class="promo-zoom" aria-hidden="true">크게 보기</span>
+        </button>
+        <figcaption class="promo-caption"><strong>앞면</strong> · AI디지털배움터 안내 (교육과정·교육일시·문의)</figcaption>
+      </figure>
+
+      <figure class="promo-card">
+        <button type="button" class="promo-thumb" data-zoom="assets/leaflet-2.jpg" data-caption="뒷면 · 교육 대상·신청방법 및 교육내용" aria-label="리플렛 뒷면 크게 보기">
+          <img src="assets/leaflet-2.jpg" alt="경상북도 AI디지털배움터 리플렛 뒷면 — 교육 대상·신청방법, 교육내용, 거점센터와 체험존" width="2048" height="1454" loading="lazy" decoding="async">
+          <span class="promo-zoom" aria-hidden="true">크게 보기</span>
+        </button>
+        <figcaption class="promo-caption"><strong>뒷면</strong> · 교육 대상·신청방법 및 교육내용 (거점센터·체험존)</figcaption>
+      </figure>
+    </div>
+
+    <ul class="promo-facts">
+      <li class="promo-fact">
+        <p class="promo-fact-label">교육 기간</p>
+        <p class="promo-fact-value">~2027. 05. 24</p>
+        <p class="promo-fact-sub">경상북도 AI디지털배움터</p>
+      </li>
+      <li class="promo-fact">
+        <p class="promo-fact-label">교육 대상</p>
+        <p class="promo-fact-value">경상북도민 누구나</p>
+        <p class="promo-fact-sub">무료 수강 · 1차시 2~3시간, 8명 이상</p>
+      </li>
+      <li class="promo-fact">
+        <p class="promo-fact-label">교육 문의</p>
+        <p class="promo-fact-value">1800-5126</p>
+        <p class="promo-fact-sub">AI디지털배움터.kr</p>
+      </li>
+    </ul>
+
+    <div class="promo-cta">
+      <button type="button" class="btn btn-primary" data-goto="booking">수업 예약하러 가기</button>
+      <span class="promo-note">문경 지역 기관·단체·소모임 출강은 ‘수업 예약’ 탭에서 날짜와 시간을 골라 신청하시면 됩니다.</span>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -182,6 +245,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261215d"></script>
 </body>
 </html>
