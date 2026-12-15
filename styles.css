@@ -58,7 +58,7 @@ ul { padding: 0; list-style: none; }
   border-radius: 8px;
 }
 
-.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 20px; }
 
 .skip-link {
   position: absolute; left: -9999px; top: 8px; z-index: 100;
@@ -791,7 +791,7 @@ body.is-locked { overflow: hidden; }
 .curri-chip.is-active { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: 0 4px 14px rgba(22, 50, 79, .22); }
 .curri-chip.is-active .curri-chip-n { background: rgba(255, 255, 255, .22); color: #fff; }
 
-.curri-search { position: relative; flex: 1 1 260px; min-width: 0; max-width: 360px; margin-left: auto; }
+.curri-search { position: relative; flex: 1 1 260px; min-width: 0; max-width: 380px; margin-left: auto; }
 .curri-search-icon {
   position: absolute; left: 14px; top: 50%; margin-top: -8.5px;
   width: 17px; height: 17px; color: #8b9cb2; pointer-events: none;
@@ -878,6 +878,58 @@ body.is-locked { overflow: hidden; }
 @media (max-width: 380px) {
   .curri-chip { font-size: 12.5px; gap: 4px; padding: 8px 4px; }
   .curri-chip-n { font-size: 10.5px; padding: 1px 5px; }
+}
+
+/* ---------- 와이드 PC(1201px~) : 더 넓어진 1440px 폭에 맞춰 한 단계 크게 ---------- */
+@media (min-width: 1201px) {
+  .section-title { font-size: 24.5px; }
+  .page-title { font-size: 27px; }
+  .page-desc { font-size: 15px; max-width: 720px; }
+
+  .info-grid { gap: 16px; }
+  .info-card { padding: 20px 20px 18px; }
+  .info-value { font-size: 18px; }
+
+  /* 예약: 달력이 넉넉해지도록 비율을 달력 쪽으로 옮기고 칸을 키운다 */
+  .booking-layout { grid-template-columns: 1.15fr .85fr; gap: 20px; }
+  .panel { padding: 24px; }
+  .calendar-head { align-items: flex-end; }
+  .calendar-range { font-size: 16px; }
+  .calendar-legend { font-size: 13px; gap: 6px 16px; }
+  .calendar-weekdays { gap: 10px; margin: 18px 0 10px; }
+  .wd { font-size: 13.5px; }
+  .calendar-grid { gap: 10px; }
+  .day { min-height: clamp(94px, 7.6vw, 112px); padding: 11px 4px 9px; border-radius: 14px; gap: 4px; }
+  .day-num { font-size: 18px; }
+  .day-slots { gap: 4px; margin-top: 3px; }
+  .day-slot-row { font-size: 13px; padding: 3px 0; border-radius: 7px; }
+  .calendar-hint { font-size: 15.5px; margin-top: 16px; }
+
+  .timeslot-title { font-size: 14.5px; }
+  .slot-btn { min-height: 112px; }
+  .slot-btn-label, .slot-btn-time { font-size: 16px; }
+  .slot-btn-state { font-size: 12px; }
+  .field label { font-size: 14px; }
+  .field-row-when { grid-template-columns: 150px minmax(0, 1fr); }
+  .selected-slot-value { font-size: 17px; }
+
+  /* 홍보 안내: 두 장이 1440 폭에서도 서로 균형 있게 */
+  .promo-grid { gap: 20px; }
+  .promo-caption { font-size: 13.5px; padding: 12px 16px 14px; }
+  .promo-facts { gap: 14px; }
+  .promo-fact { padding: 16px 18px; }
+  .promo-fact-value { font-size: 17px; }
+
+  /* 주요 커리큘럼: 3열 유지하되 카드 안쪽을 여유 있게 */
+  .curri-grid { gap: 16px; }
+  .curri-card { padding: 20px; gap: 11px; }
+  .curri-name { font-size: 17px; }
+  .curri-points li { font-size: 14px; }
+}
+
+@media (min-width: 1440px) {
+  .day-num { font-size: 19px; }
+  .day-slot-row { font-size: 13.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
