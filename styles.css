@@ -367,7 +367,7 @@ ul { padding: 0; list-style: none; }
 .field-row .field { margin-bottom: 14px; }
 /* 인원은 좁게, 수업 날짜·시간은 넓게 — 날짜 문구가 잘리지 않도록 */
 .field-row-when { grid-template-columns: 168px minmax(0, 1fr); }
-@media (max-width: 1160px) and (min-width: 901px) {
+@media (max-width: 1200px) and (min-width: 901px) {
   .field-row-when { grid-template-columns: 1fr; gap: 0; }
 }
 .field label { font-size: 13.5px; font-weight: 700; color: var(--navy); }
