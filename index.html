@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://patrickdfg.github.io/degital/assets/leaflet-1.jpg">
 <meta property="og:image:alt" content="경상북도 AI디지털배움터 안내 리플렛">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%94%94%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=20261215g">
+<link rel="stylesheet" href="styles.css?v=20261215h">
 </head>
 <body>
 <a class="skip-link" href="#booking">예약으로 바로가기</a>
@@ -36,6 +36,7 @@
     <div class="tabs" role="tablist" aria-label="화면 선택">
       <button type="button" class="tab is-active" id="tabBooking" role="tab" aria-selected="true" aria-controls="panelBooking" data-tab="booking">수업 예약</button>
       <button type="button" class="tab" id="tabPromo" role="tab" aria-selected="false" aria-controls="panelPromo" data-tab="promo" tabindex="-1">홍보 안내</button>
+      <button type="button" class="tab" id="tabCurriculum" role="tab" aria-selected="false" aria-controls="panelCurriculum" data-tab="curriculum" tabindex="-1">주요 커리큘럼</button>
     </div>
   </div>
 </header>
@@ -240,6 +241,62 @@
     </div>
   </section>
 </div>
+
+<div class="tab-panel" id="panelCurriculum" role="tabpanel" aria-labelledby="tabCurriculum" hidden>
+  <section class="wrap section page curri-page" id="curriculum" aria-labelledby="curriculum-title">
+    <div class="page-intro">
+      <h1 class="page-title" id="curriculum-title">주요 커리큘럼</h1>
+      <p class="page-desc">
+        경상북도 AI디지털배움터가 운영하는 <strong>파견 교육 47개 과정</strong>입니다.
+        과정구분(<strong>기초·생활·심화</strong>)이나 과정명·교육내용으로 찾아보시고,
+        원하는 수업은 카드의 <strong>이 과정으로 예약</strong>을 눌러 바로 신청하실 수 있습니다.
+      </p>
+    </div>
+
+    <div class="curri-download">
+      <div class="curri-download-text">
+        <p class="curri-download-label">2026년 경상북도 AI디지털배움터</p>
+        <p class="curri-download-title">파견 교육 운영 신청서 내려받기</p>
+        <p class="curri-download-sub">한글(.hwp) 원본 · 기관·단체에서 서식으로 바로 사용하실 수 있습니다.</p>
+      </div>
+      <a class="btn btn-primary curri-download-btn"
+         href="assets/ai-digital-baeumteo-application-2026.hwp"
+         download="2026년 경상북도 AI디지털배움터 파견 교육 운영 신청서.hwp"
+         type="application/x-hwp">
+        <span aria-hidden="true">⤓</span> 신청서(.hwp) 다운로드
+      </a>
+    </div>
+
+    <div class="curri-tools">
+      <div class="curri-filters" id="curriFilters" role="group" aria-label="과정구분으로 골라 보기">
+        <button type="button" class="curri-chip is-active" data-curri-filter="전체" aria-pressed="true">전체<em class="curri-chip-n">47</em></button>
+        <button type="button" class="curri-chip" data-curri-filter="기초" aria-pressed="false">기초<em class="curri-chip-n">13</em></button>
+        <button type="button" class="curri-chip" data-curri-filter="생활" aria-pressed="false">생활<em class="curri-chip-n">21</em></button>
+        <button type="button" class="curri-chip" data-curri-filter="심화" aria-pressed="false">심화<em class="curri-chip-n">13</em></button>
+      </div>
+      <div class="curri-search">
+        <label class="sr-only" for="curriSearch">과정 검색</label>
+        <svg class="curri-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input type="search" id="curriSearch" placeholder="과정명 · 교육내용 검색 (예: 키오스크)" autocomplete="off" enterkeyhint="search">
+      </div>
+    </div>
+
+    <p class="curri-status" id="curriStatus" role="status" aria-live="polite">전체 47개 과정</p>
+
+    <ul class="curri-grid" id="curriGrid"></ul>
+    <p class="curri-empty" id="curriEmpty" hidden>
+      조건에 맞는 과정이 없습니다. 다른 낱말로 찾아보시거나 <strong>전체</strong>로 되돌려 보세요.
+    </p>
+
+    <div class="curri-cta">
+      <button type="button" class="btn btn-primary" data-goto="booking">수업 예약하러 가기</button>
+      <span class="curri-cta-note">과정을 고르셨다면 카드의 <strong>이 과정으로 예약</strong>을 누르세요. 신청서의 희망 내용·메모에 과정명이 채워집니다.</span>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -255,6 +312,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261215f"></script>
+<script src="curriculum.js?v=20261215a"></script>
+<script src="app.js?v=20261215g"></script>
 </body>
 </html>

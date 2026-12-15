@@ -833,7 +833,7 @@
 })();
 
 /* ==========================================================================
-   상단 카테고리 탭(수업 예약 / 홍보 안내) + 리플렛 크게 보기
+   상단 카테고리 탭(수업 예약 / 홍보 안내 / 주요 커리큘럼) + 리플렛 크게 보기
    ========================================================================== */
 (function () {
   "use strict";
@@ -841,9 +841,16 @@
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
   var panels = {
     booking: document.getElementById("panelBooking"),
-    promo: document.getElementById("panelPromo")
+    promo: document.getElementById("panelPromo"),
+    curriculum: document.getElementById("panelCurriculum")
   };
-  if (!tabButtons.length || !panels.booking || !panels.promo) return;
+  // 탭 이름 → 그 탭의 제목 요소(탭을 바꿀 때 초점을 옮겨 둔다)
+  var titles = {
+    booking: "booking-title",
+    promo: "promo-title",
+    curriculum: "curriculum-title"
+  };
+  if (!tabButtons.length || !panels.booking) return;
 
   var current = "booking";
 
@@ -860,11 +867,11 @@
     });
 
     Object.keys(panels).forEach(function (key) {
-      panels[key].hidden = key !== name;
+      if (panels[key]) panels[key].hidden = key !== name;
     });
 
     if (opts && opts.hash) {
-      var hash = "#" + (name === "booking" ? "booking" : "promo");
+      var hash = "#" + name;
       if (location.hash !== hash) {
         try { history.replaceState(null, "", hash); } catch (e) { /* 무시 */ }
       }
@@ -880,13 +887,16 @@
       window.scrollTo(0, 0);
     }
     if (opts && opts.focus) {
-      var target = document.getElementById(name === "booking" ? "booking-title" : "promo-title");
+      var target = document.getElementById(titles[name] || "booking-title");
       if (target) {
         target.setAttribute("tabindex", "-1");
         target.focus({ preventScroll: true });
       }
     }
   }
+
+  // 다른 블록(주요 커리큘럼의 ‘이 과정으로 예약’)에서도 탭을 바꿀 수 있게 열어 둔다.
+  window.degitalTabs = { activate: activate };
 
   tabButtons.forEach(function (btn, i) {
     btn.addEventListener("click", function () {
@@ -912,8 +922,8 @@
   });
 
   function fromHash() {
-    if (location.hash === "#promo") activate("promo", { silent: true });
-    else if (location.hash === "#booking") activate("booking", { silent: true });
+    var name = (location.hash || "").replace("#", "");
+    if (panels[name]) activate(name, { silent: true });
   }
   window.addEventListener("hashchange", fromHash);
   fromHash();
@@ -1077,4 +1087,162 @@
     else if (ev.key === "ArrowRight") { ev.preventDefault(); show(index + 1); }
     else if (ev.key === "ArrowLeft") { ev.preventDefault(); show(index - 1); }
   });
+})();
+
+/* ==========================================================================
+   주요 커리큘럼 탭 — 과정 카드 그리기 · 과정구분 필터 · 검색 · 이 과정으로 예약
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var list = Array.isArray(window.CURRICULUM) ? window.CURRICULUM : [];
+  var grid = document.getElementById("curriGrid");
+  if (!grid || !list.length) return;
+
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll("[data-curri-filter]"));
+  var searchInput = document.getElementById("curriSearch");
+  var statusEl = document.getElementById("curriStatus");
+  var emptyEl = document.getElementById("curriEmpty");
+
+  var TYPE_CLASS = { "기초": "is-basic", "생활": "is-life", "심화": "is-deep" };
+  var active = "전체";
+  var query = "";
+  var toastTimer = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function cardHtml(c) {
+    var points = c.items.map(function (t) {
+      return "<li>" + esc(t) + "</li>";
+    }).join("");
+    return '<li class="curri-card" data-type="' + esc(c.type) + '">' +
+        '<div class="curri-card-head">' +
+          '<span class="curri-no">No.' + pad2(c.no) + "</span>" +
+          '<span class="curri-badge ' + (TYPE_CLASS[c.type] || "is-basic") + '">' + esc(c.type) + "</span>" +
+        "</div>" +
+        '<h3 class="curri-name">' + esc(c.name) + "</h3>" +
+        '<ul class="curri-points">' + points + "</ul>" +
+        '<button type="button" class="curri-book" data-book="' + c.no + '">' +
+          '<span>이 과정으로 예약</span><span aria-hidden="true">→</span>' +
+        "</button>" +
+      "</li>";
+  }
+
+  function matches(c) {
+    if (active !== "전체" && c.type !== active) return false;
+    if (!query) return true;
+    var words = query.split(/\s+/).filter(Boolean);
+    var hay = (c.name + " " + c.items.join(" ")).toLowerCase();
+    return words.every(function (w) { return hay.indexOf(w.toLowerCase()) !== -1; });
+  }
+
+  function render() {
+    var shown = list.filter(matches);
+    grid.innerHTML = shown.map(cardHtml).join("");
+    grid.style.display = shown.length ? "" : "none";
+
+    var parts = [];
+    if (active !== "전체") parts.push(active);
+    if (query) parts.push("‘" + query + "’");
+    statusEl.textContent = parts.length
+      ? parts.join(" · ") + " — " + shown.length + "개 과정"
+      : "전체 " + list.length + "개 과정";
+
+    emptyEl.hidden = shown.length > 0;
+  }
+
+  // 필터 버튼의 숫자를 자료에서 직접 세어 채운다.
+  filterButtons.forEach(function (btn) {
+    var f = btn.getAttribute("data-curri-filter");
+    var n = f === "전체" ? list.length : list.filter(function (c) { return c.type === f; }).length;
+    var num = btn.querySelector(".curri-chip-n");
+    if (num) num.textContent = n;
+  });
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      active = btn.getAttribute("data-curri-filter") || "전체";
+      filterButtons.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      query = searchInput.value.trim();
+      render();
+    });
+    searchInput.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && searchInput.value) {
+        ev.preventDefault();
+        searchInput.value = "";
+        query = "";
+        render();
+      }
+    });
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("is-show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { el.classList.remove("is-show"); }, 2800);
+  }
+
+  // 카드의 ‘이 과정으로 예약’ — 예약 탭으로 옮기고 신청서 메모에 과정명을 채운다.
+  function bookCourse(course) {
+    var tabs = window.degitalTabs;
+    if (tabs && tabs.activate) tabs.activate("booking", { hash: true });
+    else {
+      var tabBtn = document.getElementById("tabBooking");
+      if (tabBtn) tabBtn.click();
+    }
+
+    var memo = document.getElementById("memo");
+    var line = "No." + course.no + " " + course.name + " 과정으로 신청합니다.";
+    if (memo) {
+      var now = (memo.value || "").trim();
+      if (now.indexOf(line) === -1) {
+        memo.value = now ? now + "\n" + line : line;
+        try { memo.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) { /* 무시 */ }
+      }
+    }
+
+    window.setTimeout(function () {
+      if (!memo) return;
+      try { memo.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+      try { memo.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+      memo.classList.add("is-flash");
+      window.setTimeout(function () { memo.classList.remove("is-flash"); }, 2400);
+      showToast("‘" + course.name + "’ 과정을 메모에 담았습니다. 날짜와 시간을 골라 주세요.");
+    }, 420);
+  }
+
+  grid.addEventListener("click", function (ev) {
+    var node = ev.target;
+    while (node && node !== grid) {
+      if (node.getAttribute && node.getAttribute("data-book")) {
+        var no = parseInt(node.getAttribute("data-book"), 10);
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].no === no) { bookCourse(list[i]); return; }
+        }
+        return;
+      }
+      node = node.parentNode;
+    }
+  });
+
+  render();
 })();
