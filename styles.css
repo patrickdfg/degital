@@ -913,8 +913,8 @@ body.is-locked { overflow: hidden; }
   .field-row-when { grid-template-columns: 150px minmax(0, 1fr); }
   .selected-slot-value { font-size: 17px; }
 
-  /* 홍보 안내: 두 장이 1440 폭에서도 서로 균형 있게 */
-  .promo-grid { gap: 20px; }
+  /* 홍보 안내: 두 리플렛의 높이가 비슷해지도록 폭 비율을 잡아 두 장이 나란히 균형을 이룬다 */
+  .promo-grid { grid-template-columns: minmax(0, 461fr) minmax(0, 919fr); gap: 20px; }
   .promo-caption { font-size: 13.5px; padding: 12px 16px 14px; }
   .promo-facts { gap: 14px; }
   .promo-fact { padding: 16px 18px; }
