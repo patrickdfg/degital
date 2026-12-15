@@ -541,6 +541,9 @@ ul { padding: 0; list-style: none; }
 }
 .promo-thumb img { display: block; width: 100%; height: auto; }
 .promo-thumb:hover img { opacity: .96; }
+
+/* 뒷면 리플렛: 기본(PC)은 두 쪽이 붙은 한 장만 보인다 */
+.promo-card-split .promo-img-half { display: none; }
 .promo-zoom {
   position: absolute; right: 10px; bottom: 10px;
   background: rgba(15, 36, 56, .84); color: #fff;
@@ -575,10 +578,26 @@ ul { padding: 0; list-style: none; }
   background: rgba(8, 19, 31, .93); padding: 16px;
 }
 .lightbox[hidden] { display: none; }
+.lightbox-stage {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: min(1100px, 96vw); max-height: 84vh;
+  overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  border-radius: 8px; touch-action: pan-x pan-y pinch-zoom;
+}
+.lightbox-stage.is-zoomed { display: block; cursor: grab; }
 .lightbox-img {
-  display: block; max-width: min(1100px, 96vw); max-height: 84vh; width: auto; height: auto;
+  display: block; max-width: 100%; max-height: 84vh; width: auto; height: auto;
   object-fit: contain; background: #fff; border-radius: 8px;
   box-shadow: 0 22px 60px rgba(0, 0, 0, .5);
+  -webkit-user-drag: none; user-select: none;
+}
+.lightbox-stage.is-zoomed .lightbox-img {
+  max-width: none; max-height: none; border-radius: 0; box-shadow: none;
+  cursor: zoom-out;
+}
+.lightbox-hint {
+  color: #9fb4cb; font-size: 12px; font-weight: 600; text-align: center;
+  display: none;
 }
 .lightbox-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
 .lightbox-caption { color: #dbe6f3; font-size: 13.5px; font-weight: 600; text-align: center; }
@@ -629,6 +648,9 @@ body.is-locked { overflow: hidden; }
   .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .booking-layout { grid-template-columns: 1fr; }
   .promo-grid { grid-template-columns: 1fr; }
+  /* 모바일·태블릿: 뒷면은 두 쪽으로 잘라 위에서 아래로 이어 붙여 글씨를 크게 보여 준다 */
+  .promo-card-split .promo-img-full { display: none; }
+  .promo-card-split .promo-img-half { display: block; width: 100%; height: auto; }
   .hero h1 { font-size: 31px; }
 }
 
@@ -706,7 +728,9 @@ body.is-locked { overflow: hidden; }
   .promo-cta .btn { flex: 1 1 100%; }
   .promo-note { flex: 1 1 100%; font-size: 12px; }
   .lightbox { padding: 12px; }
+  .lightbox-stage { max-height: 76vh; }
   .lightbox-img { max-height: 76vh; max-width: 100%; }
+  .lightbox-hint { display: block; }
   .lightbox-nav { width: 40px; height: 40px; font-size: 22px; }
   .lightbox-prev { left: 6px; }
   .lightbox-next { right: 6px; }

@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://patrickdfg.github.io/degital/assets/leaflet-1.jpg">
 <meta property="og:image:alt" content="경상북도 AI디지털배움터 안내 리플렛">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%94%94%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=20261215f">
+<link rel="stylesheet" href="styles.css?v=20261215g">
 </head>
 <body>
 <a class="skip-link" href="#booking">예약으로 바로가기</a>
@@ -199,9 +199,17 @@
         <figcaption class="promo-caption"><strong>앞면</strong> · AI디지털배움터 안내 (교육과정·교육일시·문의)</figcaption>
       </figure>
 
-      <figure class="promo-card">
-        <button type="button" class="promo-thumb" data-zoom="assets/leaflet-2.jpg" data-caption="뒷면 · 교육 대상·신청방법 및 교육내용" aria-label="리플렛 뒷면 크게 보기">
-          <img src="assets/leaflet-2.jpg" alt="경상북도 AI디지털배움터 리플렛 뒷면 — 교육 대상·신청방법, 교육내용, 거점센터와 체험존" width="2048" height="1454" loading="lazy" decoding="async">
+      <!-- 뒷면: PC에서는 두 쪽이 붙은 한 장, 모바일에서는 접힘선에서 잘라 위아래로 이어서 보여 준다 -->
+      <figure class="promo-card promo-card-split">
+        <button type="button" class="promo-thumb" id="promoBackThumb"
+                data-zoom="assets/leaflet-2.jpg"
+                data-zoom-split="assets/leaflet-2-left.jpg|assets/leaflet-2-right.jpg"
+                data-caption="뒷면 · 교육 대상·신청방법 및 교육내용"
+                data-caption-split="뒷면 위 · 교육 대상 및 신청방법, 거점센터 &amp; 체험존|뒷면 아래 · 경북 AI디지털배움터 교육내용"
+                aria-label="리플렛 뒷면 크게 보기">
+          <img class="promo-img-full" src="assets/leaflet-2.jpg" alt="경상북도 AI디지털배움터 리플렛 뒷면 — 교육 대상·신청방법, 교육내용, 거점센터와 체험존" width="2048" height="1454" loading="lazy" decoding="async">
+          <img class="promo-img-half" src="assets/leaflet-2-left.jpg" alt="경상북도 AI디지털배움터 리플렛 뒷면 위쪽 — 교육 대상·교육장소·신청방법, 거점센터 &amp; 체험존" width="1024" height="1454" loading="lazy" decoding="async">
+          <img class="promo-img-half" src="assets/leaflet-2-right.jpg" alt="경상북도 AI디지털배움터 리플렛 뒷면 아래쪽 — 경북 AI디지털배움터 교육내용 1~5" width="988" height="1454" loading="lazy" decoding="async">
           <span class="promo-zoom" aria-hidden="true">크게 보기</span>
         </button>
         <figcaption class="promo-caption"><strong>뒷면</strong> · 교육 대상·신청방법 및 교육내용 (거점센터·체험존)</figcaption>
@@ -247,6 +255,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261215e"></script>
+<script src="app.js?v=20261215f"></script>
 </body>
 </html>

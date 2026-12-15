@@ -922,16 +922,61 @@
   var thumbs = Array.prototype.slice.call(document.querySelectorAll("[data-zoom]"));
   if (!thumbs.length) return;
 
-  var box = null, img = null, caption = null, counter = null, orig = null;
-  var prevBtn = null, nextBtn = null, closeBtn = null;
-  var items = thumbs.map(function (btn) {
-    return {
-      src: btn.getAttribute("data-zoom"),
-      caption: btn.getAttribute("data-caption") || "",
-      button: btn
-    };
-  });
-  var index = 0, lastFocus = null;
+  var box = null, stage = null, img = null, caption = null, counter = null, orig = null;
+  var prevBtn = null, nextBtn = null, closeBtn = null, hint = null;
+  var SPLIT_QUERY = "(max-width: 900px)";
+  var items = [], index = 0, lastFocus = null, zoomed = false;
+
+  function isSmall() {
+    try { return window.matchMedia(SPLIT_QUERY).matches; }
+    catch (e) { return window.innerWidth <= 900; }
+  }
+
+  // 모바일에서는 뒷면 리플렛을 접힘선에서 자른 두 장으로 각각 열어 준다.
+  function buildItems() {
+    var list = [];
+    thumbs.forEach(function (btn) {
+      var full = btn.getAttribute("data-zoom");
+      var split = btn.getAttribute("data-zoom-split");
+      var fullCaption = btn.getAttribute("data-caption") || "";
+      if (isSmall() && split) {
+        var srcs = split.split("|");
+        var caps = (btn.getAttribute("data-caption-split") || "").split("|");
+        srcs.forEach(function (src, k) {
+          if (!src) return;
+          list.push({ src: src, caption: (caps[k] || fullCaption).trim(), button: btn });
+        });
+      } else {
+        list.push({ src: full, caption: fullCaption, button: btn });
+      }
+    });
+    return list;
+  }
+
+  function resetZoom() {
+    zoomed = false;
+    if (!stage) return;
+    stage.classList.remove("is-zoomed");
+    img.style.width = "";
+    stage.scrollTop = 0;
+    stage.scrollLeft = 0;
+  }
+
+  // 누르면 한 단계 확대하고, 그 상태에서 손가락·마우스로 밀어 볼 수 있게 한다.
+  function toggleZoom() {
+    if (!stage || !img || !img.naturalWidth) return;
+    if (zoomed) { resetZoom(); return; }
+    var shown = img.getBoundingClientRect().width;
+    if (!shown) return;
+    var target = Math.min(img.naturalWidth, Math.round(shown * 2.4));
+    if (target < shown * 1.2) return;
+    zoomed = true;
+    stage.classList.add("is-zoomed");
+    img.style.width = target + "px";
+    stage.scrollLeft = Math.max(0, (target - stage.clientWidth) / 2);
+    var tall = img.getBoundingClientRect().height;
+    stage.scrollTop = Math.max(0, (tall - stage.clientHeight) / 2);
+  }
 
   function build() {
     box = document.createElement("div");
@@ -943,17 +988,20 @@
     box.innerHTML =
       '<button type="button" class="lightbox-close" aria-label="닫기">✕</button>' +
       '<button type="button" class="lightbox-nav lightbox-prev" aria-label="이전 이미지">‹</button>' +
-      '<img class="lightbox-img" alt="">' +
+      '<div class="lightbox-stage"><img class="lightbox-img" alt="" draggable="false"></div>' +
       '<button type="button" class="lightbox-nav lightbox-next" aria-label="다음 이미지">›</button>' +
       '<div class="lightbox-foot">' +
         '<p class="lightbox-caption"></p>' +
         '<a class="lightbox-orig" target="_blank" rel="noopener noreferrer">원본 크기로 열기</a>' +
+        '<span class="lightbox-hint">이미지를 누르면 확대되어 밀어 볼 수 있습니다</span>' +
       '</div>';
     document.body.appendChild(box);
 
+    stage = box.querySelector(".lightbox-stage");
     img = box.querySelector(".lightbox-img");
     caption = box.querySelector(".lightbox-caption");
     orig = box.querySelector(".lightbox-orig");
+    hint = box.querySelector(".lightbox-hint");
     closeBtn = box.querySelector(".lightbox-close");
     prevBtn = box.querySelector(".lightbox-prev");
     nextBtn = box.querySelector(".lightbox-next");
@@ -961,16 +1009,23 @@
     closeBtn.addEventListener("click", close);
     prevBtn.addEventListener("click", function () { show(index - 1); });
     nextBtn.addEventListener("click", function () { show(index + 1); });
+    img.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleZoom();
+    });
     box.addEventListener("click", function (ev) {
-      if (ev.target === box) close();
+      if (ev.target === box || ev.target === stage) close();
     });
   }
 
   function show(i) {
+    if (!items.length) return;
     if (i < 0) i = items.length - 1;
     if (i >= items.length) i = 0;
     index = i;
     var item = items[i];
+    resetZoom();
     img.src = item.src;
     img.alt = item.caption;
     caption.innerHTML = "";
@@ -984,10 +1039,15 @@
     nextBtn.hidden = single;
   }
 
-  function open(i, opener) {
+  function open(btn) {
     if (!box) build();
-    lastFocus = opener || document.activeElement;
-    show(i);
+    items = buildItems();
+    var start = 0;
+    for (var k = 0; k < items.length; k++) {
+      if (items[k].button === btn) { start = k; break; }
+    }
+    lastFocus = btn || document.activeElement;
+    show(start);
     box.hidden = false;
     document.body.classList.add("is-locked");
     closeBtn.focus({ preventScroll: true });
@@ -996,13 +1056,19 @@
   function close() {
     if (!box) return;
     box.hidden = true;
+    resetZoom();
     img.removeAttribute("src");
     document.body.classList.remove("is-locked");
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
-  thumbs.forEach(function (btn, i) {
-    btn.addEventListener("click", function () { open(i, btn); });
+  thumbs.forEach(function (btn) {
+    btn.addEventListener("click", function () { open(btn); });
+  });
+
+  window.addEventListener("resize", function () {
+    if (!box || box.hidden) return;
+    resetZoom();
   });
 
   document.addEventListener("keydown", function (ev) {

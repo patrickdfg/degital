@@ -26,6 +26,7 @@ https://patrickdfg.github.io/degital/
 | 공유 | 모바일 공유 시트(카카오톡 등) / 링크 복사 |
 | 상단 탭 | 헤더 아래 **수업 예약 / 홍보 안내** 두 탭. 예약 탭이 기본이고, `#promo`·`#booking` 주소로 바로 열 수 있음 |
 | 홍보 안내 | 경상북도 AI디지털배움터 리플렛 2장(`assets/leaflet-1.jpg` 앞면, `assets/leaflet-2.jpg` 뒷면)을 카드로 보여 주고, 누르면 라이트박스로 크게 보기(이전·다음, `원본 크기로 열기`). 아래에 교육 기간·대상·문의 요약과 **수업 예약하러 가기** 버튼 |
+| 모바일 뒷면 | 화면 폭 900px 이하에서는 뒷면을 접힘선에서 자른 `assets/leaflet-2-left.jpg`(위)·`assets/leaflet-2-right.jpg`(아래)로 위아래로 붙여 보여 줘 글씨를 크게 읽을 수 있음. 라이트박스에서도 두 쪽이 각각 열리고, 누르면 확대되어 밀어 볼 수 있음 |
 
 수업 장소가 입력되지 않으면 캘린더 일정의 장소는 `문경 지역 (협의)`로 들어갑니다.
 
@@ -36,7 +37,7 @@ index.html   화면 마크업
 styles.css   디자인(모바일 우선, 인쇄 대응)
 config.js    설정값 — 사업 표기, 수업 시간표, 확정 예약, 캘린더·폼 주소
 app.js       달력·시간표·예약 폼·캘린더 링크·.ics 생성, 상단 탭·리플렛 확대 보기
-assets/      홍보 리플렛 이미지 (leaflet-1.jpg 앞면, leaflet-2.jpg 뒷면)
+assets/      홍보 리플렛 이미지 (leaflet-1.jpg 앞면, leaflet-2.jpg 뒷면, leaflet-2-left/right.jpg 모바일용 뒷면 두 쪽)
 .nojekyll    GitHub Pages에서 Jekyll 처리 없이 그대로 배포
 ```
 
