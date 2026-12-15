@@ -976,7 +976,7 @@
     caption.innerHTML = "";
     caption.appendChild(document.createTextNode(item.caption));
     var n = document.createElement("span");
-    n.textContent = (i + 1) + " / " + items.length;
+    n.textContent = " · " + (i + 1) + " / " + items.length;
     caption.appendChild(n);
     orig.href = item.src;
     var single = items.length < 2;

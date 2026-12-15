@@ -527,7 +527,7 @@ ul { padding: 0; list-style: none; }
 /* ---------- 홍보 안내(리플렛) ---------- */
 .promo-page { padding-top: 24px; }
 .promo-grid {
-  display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  display: grid; grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr);
   gap: 18px; align-items: start;
 }
 .promo-card {
@@ -711,6 +711,11 @@ body.is-locked { overflow: hidden; }
   .lightbox-prev { left: 6px; }
   .lightbox-next { right: 6px; }
   .lightbox-caption { font-size: 12.5px; }
+  .lightbox-orig {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, .32); border-radius: 999px;
+    background: rgba(255, 255, 255, .12); text-decoration: none; font-size: 12.5px;
+  }
 }
 
 @media (max-width: 520px) {
