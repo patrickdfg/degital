@@ -126,8 +126,9 @@
           </div>
 
           <div class="field">
-            <label for="memo">희망 내용 · 메모 <span class="optional">(선택)</span></label>
-            <textarea id="memo" name="메모" rows="2" maxlength="400" placeholder="예: 스마트폰 사진 정리, 키오스크 주문 연습"></textarea>
+            <label for="memo">희망 내용 · 시간 변경 요청 · 메모 <span class="optional">(선택)</span></label>
+            <textarea id="memo" name="메모" rows="3" maxlength="400" aria-describedby="memoHelp" placeholder="예: 희망 과정(스마트폰 사진 정리, 키오스크 주문 등), 수업 시간 변경 요청(예: 12/18 오후), 기타 전달사항"></textarea>
+            <p class="field-help" id="memoHelp">수업 시간을 바꾸고 싶으시면 변경을 원하는 날짜·시간도 함께 적어 주세요.</p>
           </div>
 
           <input type="hidden" id="timeSlot" name="수업 시간" value="">
