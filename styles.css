@@ -587,18 +587,18 @@ ul { padding: 0; list-style: none; }
 .lightbox-orig:hover { color: #fff; }
 .lightbox-close {
   position: absolute; top: 14px; right: 14px; z-index: 2;
-  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .28);
-  background: rgba(255, 255, 255, .12); color: #fff; font-size: 18px; font-weight: 700;
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .34);
+  background: rgba(10, 22, 35, .62); color: #fff; font-size: 18px; font-weight: 700;
   cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
 }
-.lightbox-close:hover { background: rgba(255, 255, 255, .22); }
+.lightbox-close:hover { background: rgba(10, 22, 35, .8); }
 .lightbox-nav {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
-  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .28);
-  background: rgba(255, 255, 255, .12); color: #fff; font-size: 26px; line-height: 1;
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .34);
+  background: rgba(10, 22, 35, .62); color: #fff; font-size: 26px; line-height: 1;
   cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
 }
-.lightbox-nav:hover { background: rgba(255, 255, 255, .22); }
+.lightbox-nav:hover { background: rgba(10, 22, 35, .8); }
 .lightbox-nav[hidden] { display: none; }
 .lightbox-prev { left: 12px; }
 .lightbox-next { right: 12px; }
