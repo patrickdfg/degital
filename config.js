@@ -24,6 +24,14 @@ window.SITE_CONFIG = {
     subjectPrefix: "[디지털배움터 예약]",
   },
 
+  /* 예약 DB·관리자 API — Cloudflare Worker(codemaru-platform)의 /api/degital/*
+     googleClientId 는 Google Cloud 프로젝트 codemaru-platform 의 OAuth 웹 클라이언트(공개 값)입니다.
+     승인된 JavaScript 원본: codingai.kr, patrickdfg.github.io 등록됨. */
+  api: {
+    base: "https://codemaru.kr",
+    googleClientId: "596341215480-brap31dc5qs8jiv5dj6re0rmulrg0dho.apps.googleusercontent.com",
+  },
+
   /* 하단 개인 캘린더 임베드는 쓰지 않습니다(개인 일정 노출 방지). */
   /* 예약 마감 실시간 동기화 (선택) — Google Apps Script 웹앱 주소를 넣으면 켜집니다.
      응답 형식: { "booked": [ { "date": "2026-12-17", "count": 4, "capacity": 4 } ] } */

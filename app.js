@@ -92,23 +92,109 @@
   function renderConfirmed() {
     var sec = $("#confirmed");
     var ul = $("#confirmedList");
-    $("#confirmedCount").textContent = state.confirmed.length + "건";
+    var todayKey = keyOf(state.today);
+    var list = state.confirmed.filter(function (b) { return b.date >= todayKey; });
+    $("#confirmedCount").textContent = list.length + "건";
 
-    if (!state.confirmed.length) {
+    if (!list.length) {
       ul.innerHTML = "";
       if (sec) sec.hidden = true;
       return;
     }
     if (sec) sec.hidden = false;
-    ul.innerHTML = state.confirmed.map(function (b) {
+    ul.innerHTML = list.map(function (b) {
+      // 서버에서 온 확정 일정은 개인정보 없이 날짜·시간대만 받으므로, 이미 알고 있는 일정(place 있음)만 시각을 함께 적는다
+      var when = b.staticEntry
+        ? fmtShort(b.date) + " " + rangeLabel(b.start, b.end)
+        : fmtShort(b.date) + " " + (b.slotLabel || "수업");
+      var where = b.place || "수업 확정";
       return (
         '<li class="confirmed-item">' +
-          '<span class="confirmed-when">' + esc(fmtShort(b.date)) + " " + esc(rangeLabel(b.start, b.end)) + "</span>" +
-          '<span class="confirmed-where">' + esc(b.place || cfg.classArea.fallbackPlace) + "</span>" +
+          '<span class="confirmed-when">' + esc(when) + "</span>" +
+          '<span class="confirmed-where">' + esc(where) + "</span>" +
         "</li>"
       );
     }).join("");
   }
+
+  /* ---------- 서버 확정 일정(/api/degital/schedule) 실시간 반영 ---------- */
+  function slotFor(dateKey, slotKey) {
+    var slots = daySlots(parseKey(dateKey).getDay());
+    for (var i = 0; i < slots.length; i++) {
+      if (slots[i].key === slotKey) return slots[i];
+    }
+    if (slotKey === "am") return { key: "am", label: "오전", start: "10:00", end: "12:00" };
+    if (slotKey === "pm") return { key: "pm", label: "오후", start: "12:30", end: "14:30" };
+    return null;
+  }
+
+  function applyRemoteSchedule(rows) {
+    // 설정 파일의 확정 일정 + 서버 D1 의 확정 일정을 겹치지 않게 합친다
+    var list = (cfg.confirmedBookings || []).map(function (b) {
+      return {
+        date: b.date, start: b.start, end: b.end, place: b.place || "",
+        note: b.note || "예약 확정", staticEntry: true
+      };
+    });
+    var byKey = {};
+    list.forEach(function (b) { byKey[b.date + "|" + b.start] = b; });
+
+    (rows || []).forEach(function (r) {
+      if (!r || r.status !== "confirmed") return;
+      if (typeof r.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return;
+      var s = slotFor(r.date, r.slot);
+      if (!s) return;
+      var k = r.date + "|" + s.start;
+      if (byKey[k]) return;  // 이미 알고 있는 확정 일정(표시 내용이 더 자세함)
+      var b = {
+        date: r.date, start: s.start, end: s.end, slotLabel: s.label,
+        place: "", note: "예약 확정", staticEntry: false
+      };
+      list.push(b);
+      byKey[k] = b;
+    });
+
+    list.sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); });
+    state.confirmed = list;
+    state.confirmedByDate = {};
+    list.forEach(function (b) {
+      (state.confirmedByDate[b.date] = state.confirmedByDate[b.date] || []).push(b);
+    });
+
+    // 골라 둔 시간이 확정되어 마감됐으면 선택을 풀어 준다
+    if (state.selectedDate && state.selectedStart) {
+      var sel = slotByStart(state.selectedDate, state.selectedStart);
+      if (!sel || slotState(state.selectedDate, sel) !== "open") {
+        state.selectedStart = null;
+        var panel = $("#selectedSlot");
+        if (panel) panel.hidden = true;
+        $("#dateLabel").value = "";
+        $("#timeSlot").value = "";
+        $("#calendarHint").textContent = fmtShort(state.selectedDate) + " 선택한 시간이 마감되었습니다. 다른 시간을 골라 주세요.";
+      }
+    }
+
+    buildCalendar();
+    renderConfirmed();
+    renderTimeSlots();
+  }
+
+  function loadRemoteSchedule() {
+    var apiBase = cfg.api && cfg.api.base ? String(cfg.api.base).replace(/\/$/, "") : "";
+    if (!apiBase) return Promise.resolve();
+    return fetch(apiBase + "/api/degital/schedule", { method: "GET", cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("schedule " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var rows = data && Array.isArray(data.schedule) ? data.schedule : [];
+        applyRemoteSchedule(rows);
+      })
+      .catch(function () { /* 연결 전이거나 오프라인이면 설정 파일의 확정 일정으로 계속 표시 */ });
+  }
+  // 관리자 패널에서 확정·수정·취소했을 때 달력을 바로 다시 그리게 열어 둔다
+  window.degitalRefreshSchedule = loadRemoteSchedule; 
 
   /* ---------- 달력 ---------- */
   function isBookable(d) {
@@ -583,6 +669,24 @@
     return /^0\d{8,10}$/.test(d) || /^82\d{9,11}$/.test(d);
   }
 
+  // ‘이 과정으로 예약’으로 채운 메모에서 과정명을 꺼낸다 (예: "No.12 스마트폰 기초 과정으로 신청합니다.")
+  function courseFromMemo(memo) {
+    var m = String(memo || "").match(/No\.\s*\d+\s+(.+?)\s*과정으로\s*신청합니다\./);
+    return m ? m[1].trim() : "";
+  }
+
+  function postJson(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data || {} };
+      });
+    });
+  }
+
   function handleSubmit(ev) {
     ev.preventDefault();
     clearFormStatus();
@@ -596,6 +700,7 @@
     var end = slot ? slot.end : addMin(start, SLOT);
     var hours = hoursOf(start, end);
     var place = data.place || cfg.classArea.fallbackPlace;
+    var slotKey = (slot && slot.key) ? slot.key : (mins(start) < 12 * 60 ? "am" : "pm");
     var btn = $("#submitBtn");
 
     var record = {
@@ -630,36 +735,63 @@
     btn.textContent = "보내는 중…";
     setFormStatus("예약 신청서를 보내고 있습니다…");
 
-    fetch(cfg.form.endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(payload)
-    })
-      .then(function (res) { return res.json().catch(function () { return {}; }); })
-      .then(function (res) {
-        var success = String(res && res.success).toLowerCase() === "true";
-        if (!success) {
-          var msg = String((res && (res.message || res.error)) || "");
-          throw new Error(/activat/i.test(msg) ? "activation" : (msg || "failed"));
-        }
-        var arr = loadStore();
-        arr.push(record);
-        saveStore(arr);
-        renderMy();
-        showDone(record);
-        setFormStatus("접수되었습니다. 확인 후 연락드립니다.", "ok");
+    // 예약 DB 저장(codemaru.kr Worker)과 담당자 메일 알림(FormSubmit)을 함께 보낸다.
+    var apiBase = cfg.api && cfg.api.base ? String(cfg.api.base).replace(/\/$/, "") : "";
+    var dbRequest = apiBase
+      ? postJson(apiBase + "/api/degital/bookings", {
+          name: data.name,
+          phone: data.phone,
+          org: data.place || "",
+          course: courseFromMemo(data.memo),
+          date: dateKey,
+          slot: slotKey,
+          headcount: Number(data.people),
+          memo: data.memo
+        }).catch(function () { return { ok: false, status: 0, data: {} }; })
+      : Promise.resolve({ ok: false, status: 0, data: {} });
 
-        $("#place").value = "";
-        $("#memo").value = "";
-        $("#people").value = "1";
+    var mailRequest = postJson(cfg.form.endpoint, payload)
+      .then(function (res) {
+        var success = String(res.data && res.data.success).toLowerCase() === "true";
+        if (success) return { ok: true };
+        var msg = String((res.data && (res.data.message || res.data.error)) || "");
+        return { ok: false, activation: /activat/i.test(msg), message: msg || "failed" };
       })
-      .catch(function (err) {
-        var isActivation = err && /activation/.test(err.message);
-        var mail = cfg.form.fallbackEmail;
+      .catch(function () { return { ok: false, activation: false, message: "failed" }; });
+
+    Promise.all([dbRequest, mailRequest])
+      .then(function (results) {
+        var db = results[0] || { ok: false, status: 0, data: {} };
+        var mail = results[1] || { ok: false };
+
+        // 이미 확정된 시간(서버 409)이면 저장하지 않고 안내만 한다
+        if (db.status === 409) {
+          setFormStatus((db.data && db.data.error) || "이미 확정된 시간이에요. 다른 날짜·시간을 선택해 주세요.", "error");
+          loadRemoteSchedule();
+          return;
+        }
+
+        if (db.ok || mail.ok) {
+          if (db.ok && db.data && db.data.id) record.id = db.data.id;
+          var arr = loadStore();
+          arr.push(record);
+          saveStore(arr);
+          renderMy();
+          showDone(record);
+          setFormStatus("접수되었습니다. 확인 후 연락드립니다.", "ok");
+
+          $("#place").value = "";
+          $("#memo").value = "";
+          $("#people").value = "1";
+          return;
+        }
+
+        var isActivation = !!mail.activation;
+        var mailTo = cfg.form.fallbackEmail;
         var subject = payload._subject;
         var body = Object.keys(payload).filter(function (k) { return k.charAt(0) !== "_"; })
           .map(function (k) { return k + ": " + payload[k]; }).join("\n");
-        var mailto = "mailto:" + mail + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        var mailto = "mailto:" + mailTo + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 
         setFormStatus(
           (isActivation
@@ -814,6 +946,10 @@
     renderTimeSlots();
     bind();
     syncAvailability();
+    loadRemoteSchedule();   // D1 의 확정 일정을 불러와 달력에 실시간 반영
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) loadRemoteSchedule();
+    });
 
     // URL에 날짜가 있으면 바로 선택 (?date=2026-12-17)
     var m = location.search.match(/[?&]date=(\d{4}-\d{2}-\d{2})/);

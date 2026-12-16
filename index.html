@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://patrickdfg.github.io/degital/assets/leaflet-1.jpg">
 <meta property="og:image:alt" content="경상북도 AI디지털배움터 안내 리플렛">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%94%94%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=20261215k">
+<link rel="stylesheet" href="styles.css?v=20261216a">
 </head>
 <body>
 <a class="skip-link" href="#booking">예약으로 바로가기</a>
@@ -27,9 +27,14 @@
         <span class="brand-name">AI디지털배움터</span>
       </span>
     </a>
-    <button type="button" class="btn btn-ghost btn-share" id="shareTop">
-      <span aria-hidden="true">↗</span> 공유
-    </button>
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost btn-share" id="shareTop">
+        <span aria-hidden="true">↗</span> 공유
+      </button>
+      <button type="button" class="btn btn-ghost btn-admin" id="adminBtn" aria-haspopup="dialog" aria-controls="adminOverlay">
+        <span class="btn-admin-dot" aria-hidden="true"></span> 관리자
+      </button>
+    </div>
   </div>
 
   <div class="wrap header-tabs">
@@ -310,10 +315,50 @@
   </div>
 </footer>
 
+<!-- 관리자 예약 관리 — 로그인 후에만 신청 내역을 불러오고 보여 줍니다 -->
+<div class="admin-overlay" id="adminOverlay" hidden>
+  <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-modal-head">
+      <div class="admin-title-wrap">
+        <h2 id="adminTitle">예약 관리</h2>
+        <p class="admin-who" id="adminWho" hidden></p>
+      </div>
+      <div class="admin-head-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="adminLogout" hidden>로그아웃</button>
+        <button type="button" class="admin-close" id="adminClose" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="admin-modal-body">
+      <div class="admin-login" id="adminLogin">
+        <p class="admin-login-lead">원장님 Google 계정으로 로그인하면<br>예약 신청 내역을 확인하고 수정·확정할 수 있습니다.</p>
+        <div class="admin-google" id="adminGoogleBtn"></div>
+        <p class="admin-login-msg" id="adminLoginMsg" role="status" aria-live="polite"></p>
+        <p class="admin-login-note">관리자만 이용할 수 있으며, 로그아웃 상태에서는 신청 내역이 보이지 않습니다.</p>
+      </div>
+      <div class="admin-panel" id="adminPanel" hidden>
+        <div class="admin-toolbar">
+          <div class="admin-filters" id="adminFilters" role="group" aria-label="상태 필터">
+            <button type="button" class="admin-chip is-active" data-filter="all" aria-pressed="true">전체<em>0</em></button>
+            <button type="button" class="admin-chip" data-filter="pending" aria-pressed="false">대기<em>0</em></button>
+            <button type="button" class="admin-chip" data-filter="confirmed" aria-pressed="false">확정<em>0</em></button>
+            <button type="button" class="admin-chip" data-filter="cancelled" aria-pressed="false">취소<em>0</em></button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="adminRefresh">↻ 새로고침</button>
+        </div>
+        <p class="admin-msg" id="adminMsg" role="status" aria-live="polite"></p>
+        <p class="admin-loading" id="adminLoading" hidden>불러오는 중…</p>
+        <ul class="admin-list" id="adminList"></ul>
+        <p class="admin-empty" id="adminEmpty" hidden>이 상태의 예약이 없습니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=20261216a"></script>
 <script src="curriculum.js?v=20261215a"></script>
-<script src="app.js?v=20261215g"></script>
+<script src="app.js?v=20261216a"></script>
+<script src="admin.js?v=20261216a"></script>
 </body>
 </html>

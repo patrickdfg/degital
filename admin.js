@@ -1,0 +1,518 @@
+/* ==========================================================================
+   관리자 예약 관리 — 상단 '관리자' 버튼 · Google 로그인 · 신청 내역 조회/수정/확정/취소/삭제
+   - 로그아웃 상태에서는 신청 내역을 불러오지 않고 아무 개인정보도 보여 주지 않습니다.
+   - 관리자 API: https://codemaru.kr/api/degital/admin/bookings (Authorization: Bearer <Google ID token>)
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var cfg = window.SITE_CONFIG || {};
+  var apiBase = cfg.api && cfg.api.base ? String(cfg.api.base).replace(/\/$/, "") : "";
+  var clientId = cfg.api && cfg.api.googleClientId ? String(cfg.api.googleClientId) : "";
+  var TOKEN_KEY = "degital.adminToken";
+
+  var STATUS_LABEL = { pending: "대기", confirmed: "확정", cancelled: "취소" };
+  var STATUSES = ["pending", "confirmed", "cancelled"];
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+
+  var state = {
+    token: "",
+    email: "",
+    bookings: [],
+    filter: "all",
+    busy: false,
+    gsiReady: false
+  };
+
+  var gsiPromise = null;
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function parseKey(k) {
+    var p = String(k || "").split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function fmtShort(k) {
+    var p = String(k || "").split("-").map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    if (isNaN(d.getTime())) return k;
+    return (d.getMonth() + 1) + "/" + d.getDate() + "(" + WD[d.getDay()] + ")";
+  }
+  function formatHM(t) {
+    var p = String(t || "").split(":");
+    return (p[0].length < 2 ? "0" + p[0] : p[0]) + ":" + (p[1] || "00");
+  }
+  function formatCreated(sec) {
+    if (!sec) return "";
+    var d = new Date(Number(sec) * 1000);
+    if (isNaN(d.getTime())) return "";
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function slotDef(dateKey, slotKey) {
+    var d = parseKey(dateKey);
+    var day = cfg.schedule ? cfg.schedule[d.getDay()] : null;
+    if (day && day.slots) {
+      for (var i = 0; i < day.slots.length; i++) {
+        if (day.slots[i].key === slotKey) return day.slots[i];
+      }
+    }
+    if (slotKey === "am") return { key: "am", label: "오전", start: "10:00", end: "12:00" };
+    if (slotKey === "pm") return { key: "pm", label: "오후", start: "12:30", end: "14:30" };
+    return null;
+  }
+  function slotLabelOf(b) {
+    var s = slotDef(b.date, b.slot);
+    return s ? s.label : (b.slot === "am" ? "오전" : "오후");
+  }
+  // 메모에 적힌 실제 수업 시간(예: "13:00 ~ 15:00 (2시간 확정)")을 먼저 보여 주고, 없으면 시간표의 기본 시각을 쓴다.
+  function timeTextOf(b) {
+    var m = String(b.memo || "").match(/(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})/);
+    if (m) return formatHM(m[1]) + " ~ " + formatHM(m[2]);
+    var s = slotDef(b.date, b.slot);
+    return s ? (s.start + " ~ " + s.end) : "";
+  }
+
+  /* ---------- API ---------- */
+  function api(path, method, body) {
+    var headers = { Authorization: "Bearer " + state.token };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    return fetch(apiBase + path, {
+      method: method || "GET",
+      headers: headers,
+      cache: "no-store",
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data || {} };
+      });
+    }).catch(function () {
+      return { ok: false, status: 0, data: { error: "인터넷 연결을 확인해 주세요." } };
+    });
+  }
+
+  function loadToken() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+  function storeToken(token) {
+    try {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch (e) { /* 저장소를 쓸 수 없는 환경 */ }
+  }
+  function clearToken() {
+    state.token = "";
+    state.email = "";
+    storeToken("");
+    setAdminButtonState();
+  }
+  function decodeEmail(token) {
+    try {
+      var part = String(token || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (part.length % 4) part += "=";
+      var json = decodeURIComponent(Array.prototype.map.call(atob(part), function (c) {
+        return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(""));
+      return JSON.parse(json).email || "";
+    } catch (e) { return ""; }
+  }
+
+  function setAdminButtonState() {
+    var btn = $("adminBtn");
+    if (btn) btn.classList.toggle("is-on", !!state.token);
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  function setLoginMsg(msg) { $("adminLoginMsg").textContent = msg || ""; }
+  function setMsg(msg, kind) {
+    var el = $("adminMsg");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "admin-msg" + (kind ? " is-" + kind : "");
+  }
+  function setLoading(on) {
+    var el = $("adminLoading");
+    if (el) el.hidden = !on;
+  }
+
+  function showLogin(msg) {
+    $("adminLogin").hidden = false;
+    $("adminPanel").hidden = true;
+    $("adminWho").hidden = true;
+    $("adminLogout").hidden = true;
+    $("adminWho").textContent = "";
+    setLoginMsg(msg || "");
+    setupGoogleButton();
+  }
+
+  function showPanel() {
+    $("adminLogin").hidden = true;
+    $("adminPanel").hidden = false;
+    $("adminWho").hidden = false;
+    $("adminLogout").hidden = false;
+    $("adminWho").textContent = "원장님" + (state.email ? " · " + state.email : "");
+    setAdminButtonState();
+  }
+
+  function openAdmin() {
+    var overlay = $("adminOverlay");
+    if (!overlay) return;
+    overlay.hidden = false;
+    document.body.classList.add("is-locked");
+    var close = $("adminClose");
+    if (close) close.focus({ preventScroll: true });
+    setMsg("", "");
+    if (state.token) {
+      $("adminLogin").hidden = true;
+      $("adminPanel").hidden = false;
+      $("adminWho").hidden = false;
+      $("adminWho").textContent = state.email ? "원장님 · " + state.email : "원장님";
+      $("adminLogout").hidden = false;
+      renderList();
+      loadBookings();
+    } else {
+      state.bookings = [];
+      showLogin("");
+    }
+  }
+
+  function closeAdmin() {
+    var overlay = $("adminOverlay");
+    if (!overlay) return;
+    overlay.hidden = true;
+    document.body.classList.remove("is-locked");
+    var btn = $("adminBtn");
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
+  /* ---------- Google 로그인 (Google Identity Services) ---------- */
+  function loadGoogleScript() {
+    if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve();
+    if (!gsiPromise) {
+      gsiPromise = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.async = true;
+        s.defer = true;
+        s.onload = function () { resolve(); };
+        s.onerror = function () { gsiPromise = null; reject(new Error("gsi")); };
+        document.head.appendChild(s);
+      });
+    }
+    return gsiPromise;
+  }
+
+  function setupGoogleButton() {
+    if (!clientId) {
+      setLoginMsg("관리자 로그인 설정을 찾지 못했습니다.");
+      return;
+    }
+    loadGoogleScript().then(function () {
+      if (!(window.google && window.google.accounts && window.google.accounts.id)) {
+        setLoginMsg("구글 로그인 화면을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        return;
+      }
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: function (resp) {
+          if (resp && resp.credential) onCredential(resp.credential);
+        },
+        auto_select: false,
+        ux_mode: "popup",
+        context: "signin"
+      });
+      var box = $("adminGoogleBtn");
+      box.innerHTML = "";
+      window.google.accounts.id.renderButton(box, {
+        type: "standard",
+        theme: "outline",
+        size: "large",
+        text: "signin_with",
+        shape: "rect",
+        logo_alignment: "left",
+        locale: "ko"
+      });
+      state.gsiReady = true;
+    }).catch(function () {
+      setLoginMsg("구글 로그인 화면을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+    });
+  }
+
+  function onCredential(credential) {
+    state.token = credential;
+    storeToken(credential);
+    state.email = decodeEmail(credential);
+    setAdminButtonState();
+    setLoginMsg("로그인 확인 중…");
+    loadBookings().then(function (res) {
+      if (res && !res.ok) return;
+      setLoginMsg("");
+    });
+  }
+
+  /* ---------- 신청 내역 불러오기 ---------- */
+  function loadBookings() {
+    if (!state.token) { showLogin(""); return Promise.resolve(null); }
+    setLoading(true);
+    return api("/api/degital/admin/bookings", "GET").then(function (res) {
+      setLoading(false);
+      if (res.ok) {
+        state.bookings = Array.isArray(res.data.bookings) ? res.data.bookings : [];
+        state.email = (res.data.admin && res.data.admin.email) || state.email || decodeEmail(state.token);
+        showPanel();
+        renderList();
+        return res;
+      }
+      if (res.status === 401 || res.status === 403) {
+        clearToken();
+        state.bookings = [];
+        $("adminList").innerHTML = "";
+        showLogin(res.status === 403 ? "허용된 관리자 계정이 아닙니다." : ((res.data && res.data.error) || "다시 로그인해 주세요."));
+        return res;
+      }
+      setMsg((res.data && res.data.error) || "목록을 불러오지 못했습니다.", "error");
+      return res;
+    });
+  }
+
+  /* ---------- 목록 그리기 ---------- */
+  function counts() {
+    var out = { all: state.bookings.length, pending: 0, confirmed: 0, cancelled: 0 };
+    state.bookings.forEach(function (b) {
+      if (out[b.status] !== undefined) out[b.status]++;
+    });
+    return out;
+  }
+
+  function field(label, control) {
+    return '<label class="admin-field"><span class="admin-field-label">' + esc(label) + "</span>" + control + "</label>";
+  }
+
+  function cardHtml(b) {
+    var status = STATUS_LABEL[b.status] ? b.status : "pending";
+    var when = fmtShort(b.date) + " " + slotLabelOf(b);
+    var time = timeTextOf(b);
+    var created = formatCreated(b.created_at);
+    var hc = (b.headcount == null || b.headcount === "") ? "" : String(b.headcount);
+
+    var opts = '<option value="am"' + (b.slot === "am" ? " selected" : "") + ">오전</option>" +
+               '<option value="pm"' + (b.slot === "pm" ? " selected" : "") + ">오후</option>";
+
+    return '<li class="admin-card is-' + esc(status) + '" data-id="' + esc(b.id) + '">' +
+      '<div class="admin-card-head">' +
+        '<div class="admin-card-title">' +
+          '<span class="admin-when">' + esc(when) + (time ? " <strong>" + esc(time) + "</strong>" : "") + "</span>" +
+          '<span class="admin-badge is-' + esc(status) + '">' + esc(STATUS_LABEL[status]) + "</span>" +
+        "</div>" +
+        (created ? '<span class="admin-created">접수 ' + esc(created) + "</span>" : "") +
+      "</div>" +
+      '<div class="admin-grid">' +
+        field("신청자", '<input type="text" data-field="name" maxlength="40" value="' + esc(b.name) + '">') +
+        field("연락처", '<input type="tel" data-field="phone" maxlength="20" value="' + esc(b.phone) + '">') +
+        field("수업 날짜", '<input type="date" data-field="date" value="' + esc(b.date) + '">') +
+        field("시간대", '<select data-field="slot">' + opts + "</select>") +
+        field("인원", '<span class="admin-input-suffix"><input type="number" data-field="headcount" min="1" max="100" step="1" inputmode="numeric" value="' + esc(hc) + '"><span>명</span></span>') +
+        field("기관", '<input type="text" data-field="org" maxlength="100" value="' + esc(b.org) + '">') +
+      "</div>" +
+      '<div class="admin-grid admin-grid-single">' +
+        field("과정", '<input type="text" data-field="course" maxlength="120" value="' + esc(b.course) + '">') +
+      "</div>" +
+      field("메모", '<textarea data-field="memo" rows="2" maxlength="500">' + esc(b.memo) + "</textarea>") +
+      '<div class="admin-card-actions">' +
+        '<button type="button" class="btn btn-outline btn-sm admin-act" data-act="save">수정 저장</button>' +
+        '<button type="button" class="btn btn-primary btn-sm admin-act" data-act="confirm"' + (status === "confirmed" ? " disabled" : "") + '>확정(완료)</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm admin-act" data-act="pending"' + (status === "pending" ? " disabled" : "") + '>대기</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm admin-act" data-act="cancel"' + (status === "cancelled" ? " disabled" : "") + '>취소</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm btn-danger admin-act admin-act-del" data-act="delete">삭제</button>' +
+      "</div>" +
+    "</li>";
+  }
+
+  function renderList() {
+    var c = counts();
+    Array.prototype.forEach.call(document.querySelectorAll("#adminFilters [data-filter]"), function (btn) {
+      var f = btn.getAttribute("data-filter");
+      btn.classList.toggle("is-active", f === state.filter);
+      btn.setAttribute("aria-pressed", f === state.filter ? "true" : "false");
+      var em = btn.querySelector("em");
+      if (em) em.textContent = c[f] !== undefined ? c[f] : 0;
+    });
+
+    var rows = state.bookings.filter(function (b) {
+      return state.filter === "all" || b.status === state.filter;
+    });
+    var list = $("adminList");
+    list.innerHTML = rows.map(cardHtml).join("");
+    $("adminEmpty").hidden = rows.length > 0;
+  }
+
+  /* ---------- 카드 편집값 읽기 ---------- */
+  function readCard(card) {
+    function val(name) {
+      var el = card.querySelector('[data-field="' + name + '"]');
+      return el ? el.value : "";
+    }
+    var date = val("date").trim();
+    var slot = val("slot");
+    var hcRaw = val("headcount").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "수업 날짜를 확인해 주세요." };
+    if (slot !== "am" && slot !== "pm") return { error: "시간대를 확인해 주세요." };
+    var headcount = hcRaw === "" ? null : Number(hcRaw);
+    if (headcount !== null && (!isFinite(headcount) || Math.floor(headcount) !== headcount || headcount < 1)) {
+      return { error: "인원은 1명 이상 숫자로 입력해 주세요." };
+    }
+    if (!val("name").trim()) return { error: "신청자 성함을 입력해 주세요." };
+    return {
+      value: {
+        name: val("name").trim(),
+        phone: val("phone").trim(),
+        date: date,
+        slot: slot,
+        headcount: headcount,
+        org: val("org").trim(),
+        course: val("course").trim(),
+        memo: val("memo").trim()
+      }
+    };
+  }
+
+  function findBooking(id) {
+    for (var i = 0; i < state.bookings.length; i++) {
+      if (state.bookings[i].id === id) return state.bookings[i];
+    }
+    return null;
+  }
+
+  function setCardBusy(card, on) {
+    Array.prototype.forEach.call(card.querySelectorAll("button[data-act]"), function (btn) {
+      btn.disabled = on;
+    });
+  }
+
+  function runAction(card, req, okMsg) {
+    if (state.busy) return;
+    state.busy = true;
+    setCardBusy(card, true);
+    setMsg("처리 중…", "");
+    req.then(function (res) {
+      state.busy = false;
+      if (!card.isConnected) renderList(); else setCardBusy(card, false);
+
+      if (res.status === 401 || res.status === 403) {
+        clearToken();
+        state.bookings = [];
+        $("adminList").innerHTML = "";
+        showLogin((res.data && res.data.error) || "다시 로그인해 주세요.");
+        return;
+      }
+      if (!res.ok) {
+        setMsg((res.data && res.data.error) || "처리하지 못했습니다.", "error");
+        if (res.status === 409) loadBookings();
+        return;
+      }
+
+      if (res.data && res.data.booking) {
+        var fresh = res.data.booking;
+        var idx = -1;
+        for (var i = 0; i < state.bookings.length; i++) {
+          if (state.bookings[i].id === fresh.id) { idx = i; break; }
+        }
+        if (idx >= 0) state.bookings[idx] = fresh;
+      }
+      setMsg(okMsg, "ok");
+      if (res.data && res.data.booking) renderList();
+      else loadBookings();  // 삭제처럼 목록에서 빠지는 변경은 서버 목록을 다시 받는다
+      if (window.degitalRefreshSchedule) window.degitalRefreshSchedule();
+    });
+  }
+
+  function handleListClick(ev) {
+    var btn = ev.target.closest ? ev.target.closest("button[data-act]") : null;
+    if (!btn || btn.disabled) return;
+    var card = btn.closest(".admin-card");
+    if (!card) return;
+    var id = card.getAttribute("data-id");
+    var b = findBooking(id);
+    if (!b) return;
+    var act = btn.getAttribute("data-act");
+    var path = "/api/degital/admin/bookings/" + encodeURIComponent(id);
+
+    if (act === "delete") {
+      if (!window.confirm(fmtShort(b.date) + " " + slotLabelOf(b) + " · " + (b.name || "") + " 신청을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.")) return;
+      runAction(card, api(path, "DELETE"), "삭제했습니다.");
+      return;
+    }
+    if (act === "save" || act === "confirm") {
+      var edit = readCard(card);
+      if (edit.error) { setMsg(edit.error, "error"); return; }
+      var body = edit.value;
+      if (act === "confirm") body.status = "confirmed";
+      runAction(card, api(path, "PATCH", body), act === "confirm" ? "확정(완료)했습니다. 달력에 바로 반영됩니다." : "수정 저장했습니다.");
+      return;
+    }
+    if (act === "pending" || act === "cancel") {
+      var status = act === "pending" ? "pending" : "cancelled";
+      runAction(card, api(path, "PATCH", { status: status }), act === "pending" ? "대기로 되돌렸습니다." : "취소했습니다.");
+    }
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  function bind() {
+    var adminBtn = $("adminBtn");
+    if (adminBtn) adminBtn.addEventListener("click", openAdmin);
+
+    var close = $("adminClose");
+    if (close) close.addEventListener("click", closeAdmin);
+
+    var overlay = $("adminOverlay");
+    if (overlay) overlay.addEventListener("click", function (ev) {
+      if (ev.target === overlay) closeAdmin();
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && overlay && !overlay.hidden) closeAdmin();
+    });
+
+    var logout = $("adminLogout");
+    if (logout) logout.addEventListener("click", function () {
+      clearToken();
+      state.bookings = [];
+      $("adminList").innerHTML = "";
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        try { window.google.accounts.id.disableAutoSelect(); } catch (e) { /* 무시 */ }
+      }
+      showLogin("로그아웃되었습니다.");
+    });
+
+    var refresh = $("adminRefresh");
+    if (refresh) refresh.addEventListener("click", function () {
+      setMsg("");
+      loadBookings();
+      if (window.degitalRefreshSchedule) window.degitalRefreshSchedule();
+    });
+
+    var filters = $("adminFilters");
+    if (filters) filters.addEventListener("click", function (ev) {
+      var chip = ev.target.closest ? ev.target.closest("[data-filter]") : null;
+      if (!chip) return;
+      state.filter = chip.getAttribute("data-filter") || "all";
+      renderList();
+    });
+
+    var list = $("adminList");
+    if (list) list.addEventListener("click", handleListClick);
+
+    // 「이 과정으로 예약」으로 메모에 들어간 형식과 같은 규칙 (관리자 화면에서는 쓰지 않음)
+    state.token = loadToken();
+    state.email = state.token ? decodeEmail(state.token) : "";
+    setAdminButtonState();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
