@@ -959,6 +959,7 @@ body.is-locked { overflow: hidden; }
   padding: 20px; overflow: auto;
 }
 .admin-overlay[hidden] { display: none; }
+.admin-modal [hidden] { display: none !important; }
 .admin-modal {
   width: min(940px, 100%); max-height: min(92vh, 940px);
   display: flex; flex-direction: column;

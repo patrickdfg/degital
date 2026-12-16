@@ -687,6 +687,16 @@
     });
   }
 
+  // 오래 응답이 없는 요청은 화면이 계속 기다리지 않게 시간을 정해 둔다 (요청 자체는 백그라운드에서 계속 진행)
+  function withTimeout(promise, ms, fallback) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; resolve(fallback); } }, ms);
+      promise.then(function (v) { if (!done) { done = true; clearTimeout(timer); resolve(v); } },
+        function () { if (!done) { done = true; clearTimeout(timer); resolve(fallback); } });
+    });
+  }
+
   function handleSubmit(ev) {
     ev.preventDefault();
     clearFormStatus();
@@ -750,14 +760,17 @@
         }).catch(function () { return { ok: false, status: 0, data: {} }; })
       : Promise.resolve({ ok: false, status: 0, data: {} });
 
-    var mailRequest = postJson(cfg.form.endpoint, payload)
-      .then(function (res) {
-        var success = String(res.data && res.data.success).toLowerCase() === "true";
-        if (success) return { ok: true };
-        var msg = String((res.data && (res.data.message || res.data.error)) || "");
-        return { ok: false, activation: /activat/i.test(msg), message: msg || "failed" };
-      })
-      .catch(function () { return { ok: false, activation: false, message: "failed" }; });
+    var mailRequest = withTimeout(
+      postJson(cfg.form.endpoint, payload)
+        .then(function (res) {
+          var success = String(res.data && res.data.success).toLowerCase() === "true";
+          if (success) return { ok: true };
+          var msg = String((res.data && (res.data.message || res.data.error)) || "");
+          return { ok: false, activation: /activat/i.test(msg), message: msg || "failed" };
+        })
+        .catch(function () { return { ok: false, activation: false, message: "failed" }; }),
+      8000, { ok: false, timeout: true, activation: false }
+    );
 
     Promise.all([dbRequest, mailRequest])
       .then(function (results) {

@@ -12,7 +12,6 @@
   var TOKEN_KEY = "degital.adminToken";
 
   var STATUS_LABEL = { pending: "대기", confirmed: "확정", cancelled: "취소" };
-  var STATUSES = ["pending", "confirmed", "cancelled"];
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
   var state = {
@@ -20,8 +19,7 @@
     email: "",
     bookings: [],
     filter: "all",
-    busy: false,
-    gsiReady: false
+    busy: false
   };
 
   var gsiPromise = null;
@@ -237,7 +235,6 @@
         logo_alignment: "left",
         locale: "ko"
       });
-      state.gsiReady = true;
     }).catch(function () {
       setLoginMsg("구글 로그인 화면을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
     });
@@ -507,7 +504,7 @@
     var list = $("adminList");
     if (list) list.addEventListener("click", handleListClick);
 
-    // 「이 과정으로 예약」으로 메모에 들어간 형식과 같은 규칙 (관리자 화면에서는 쓰지 않음)
+    // 새로고침해도 이 탭(sessionStorage) 안에서만 로그인 상태를 이어 간다
     state.token = loadToken();
     state.email = state.token ? decodeEmail(state.token) : "";
     setAdminButtonState();
