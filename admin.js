@@ -13,6 +13,15 @@
 
   var STATUS_LABEL = { pending: "대기", confirmed: "확정", cancelled: "취소" };
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
+  // 자주 쓰는 수업 시간 빠른 선택 (두 번 탭으로 고르기)
+  var TIME_PRESETS = [
+    "10:00 ~ 12:00",
+    "12:30 ~ 14:30",
+    "13:00 ~ 15:00",
+    "14:00 ~ 16:00",
+    "15:00 ~ 17:00",
+    "18:00 ~ 20:00"
+  ];
 
   var state = {
     token: "",
@@ -64,16 +73,42 @@
     if (slotKey === "pm") return { key: "pm", label: "오후", start: "12:30", end: "14:30" };
     return null;
   }
-  function slotLabelOf(b) {
-    var s = slotDef(b.date, b.slot);
-    return s ? s.label : (b.slot === "am" ? "오전" : "오후");
+  function slotLabelOf(dateKey, slotKey) {
+    var s = slotDef(dateKey, slotKey);
+    return s ? s.label : (slotKey === "am" ? "오전" : "오후");
   }
-  // 메모에 적힌 실제 수업 시간(예: "13:00 ~ 15:00 (2시간 확정)")을 먼저 보여 주고, 없으면 시간표의 기본 시각을 쓴다.
-  function timeTextOf(b) {
+  // "13:00 ~ 15:00" / "13:00-15:00" 같은 문자열을 { start, end } 로 나눈다.
+  function parseTimeRange(tr) {
+    var m = String(tr || "").match(/^(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})$/);
+    if (!m) return null;
+    return { start: formatHM(m[1]), end: formatHM(m[2]) };
+  }
+  function defaultTimeRange(dateKey, slotKey) {
+    var s = slotDef(dateKey, slotKey);
+    return s ? { start: s.start, end: s.end } : { start: "10:00", end: "12:00" };
+  }
+  // 저장된 time_range → 없으면 메모에 적힌 시간 → 없으면 시간표 기본 시각
+  function bookingTimeRange(b) {
+    var tr = parseTimeRange(b.time_range);
+    if (tr) return tr;
     var m = String(b.memo || "").match(/(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})/);
-    if (m) return formatHM(m[1]) + " ~ " + formatHM(m[2]);
-    var s = slotDef(b.date, b.slot);
-    return s ? (s.start + " ~ " + s.end) : "";
+    if (m) return { start: formatHM(m[1]), end: formatHM(m[2]) };
+    return defaultTimeRange(b.date, b.slot);
+  }
+  function timeTextOf(b) {
+    var t = bookingTimeRange(b);
+    return t.start + " ~ " + t.end;
+  }
+  function rangeKey(start, end) { return start + " ~ " + end; }
+  // 30분 단위 선택지(07:00~22:00). 현재 값이 목록에 없으면 함께 넣는다.
+  function timeOptionsHtml(selected, other) {
+    var set = {};
+    for (var m = 7 * 60; m <= 22 * 60; m += 30) set[pad(Math.floor(m / 60)) + ":" + pad(m % 60)] = true;
+    if (selected) set[selected] = true;
+    if (other) set[other] = true;
+    return Object.keys(set).sort().map(function (t) {
+      return '<option value="' + t + '"' + (t === selected ? " selected" : "") + ">" + t + "</option>";
+    }).join("");
   }
 
   /* ---------- API ---------- */
@@ -292,18 +327,28 @@
 
   function cardHtml(b) {
     var status = STATUS_LABEL[b.status] ? b.status : "pending";
-    var when = fmtShort(b.date) + " " + slotLabelOf(b);
-    var time = timeTextOf(b);
+    var time = bookingTimeRange(b);
+    var timeText = rangeKey(time.start, time.end);
     var created = formatCreated(b.created_at);
     var hc = (b.headcount == null || b.headcount === "") ? "" : String(b.headcount);
+    var slotText = slotLabelOf(b.date, b.slot);
 
     var opts = '<option value="am"' + (b.slot === "am" ? " selected" : "") + ">오전</option>" +
                '<option value="pm"' + (b.slot === "pm" ? " selected" : "") + ">오후</option>";
 
-    return '<li class="admin-card is-' + esc(status) + '" data-id="' + esc(b.id) + '">' +
+    var presets = TIME_PRESETS.map(function (p) {
+      var on = p === timeText;
+      return '<button type="button" class="admin-time-preset' + (on ? " is-on" : "") + '" data-preset="' + esc(p) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(p.replace(/ ~ /g, "~")) + "</button>";
+    }).join("");
+
+    return '<li class="admin-card is-' + esc(status) + '" data-id="' + esc(b.id) + '" data-slot="' + esc(b.slot) + '">' +
       '<div class="admin-card-head">' +
         '<div class="admin-card-title">' +
-          '<span class="admin-when">' + esc(when) + (time ? " <strong>" + esc(time) + "</strong>" : "") + "</span>" +
+          '<span class="admin-when">' +
+            '<span data-date-label>' + esc(fmtShort(b.date)) + '</span> ' +
+            '<span data-slot-label>' + esc(slotText) + '</span> ' +
+            '<strong data-time-preview>' + esc(timeText) + '</strong>' +
+          '</span>' +
           '<span class="admin-badge is-' + esc(status) + '">' + esc(STATUS_LABEL[status]) + "</span>" +
         "</div>" +
         (created ? '<span class="admin-created">접수 ' + esc(created) + "</span>" : "") +
@@ -315,6 +360,15 @@
         field("시간대", '<select data-field="slot">' + opts + "</select>") +
         field("인원", '<span class="admin-input-suffix"><input type="number" data-field="headcount" min="1" max="100" step="1" inputmode="numeric" value="' + esc(hc) + '"><span>명</span></span>') +
         field("기관", '<input type="text" data-field="org" maxlength="100" value="' + esc(b.org) + '">') +
+      "</div>" +
+      '<div class="admin-field admin-time-field">' +
+        '<span class="admin-field-label">수업 시간</span>' +
+        '<div class="admin-time-presets" role="group" aria-label="자주 쓰는 수업 시간">' + presets + "</div>" +
+        '<div class="admin-time-selects">' +
+          '<select data-field="time_start" aria-label="수업 시작 시각">' + timeOptionsHtml(time.start, time.end) + "</select>" +
+          '<span class="admin-time-sep" aria-hidden="true">~</span>' +
+          '<select data-field="time_end" aria-label="수업 종료 시각">' + timeOptionsHtml(time.end, time.start) + "</select>" +
+        "</div>" +
       "</div>" +
       '<div class="admin-grid admin-grid-single">' +
         field("과정", '<input type="text" data-field="course" maxlength="120" value="' + esc(b.course) + '">') +
@@ -357,6 +411,9 @@
     var date = val("date").trim();
     var slot = val("slot");
     var hcRaw = val("headcount").trim();
+    var tStart = val("time_start"), tEnd = val("time_end");
+    if (!/^\d{2}:\d{2}$/.test(tStart) || !/^\d{2}:\d{2}$/.test(tEnd)) return { error: "수업 시간을 확인해 주세요." };
+    if (tEnd <= tStart) return { error: "수업 종료 시각은 시작 시각보다 늦어야 해요." };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "수업 날짜를 확인해 주세요." };
     if (slot !== "am" && slot !== "pm") return { error: "시간대를 확인해 주세요." };
     var headcount = hcRaw === "" ? null : Number(hcRaw);
@@ -370,12 +427,56 @@
         phone: val("phone").trim(),
         date: date,
         slot: slot,
+        time_range: rangeKey(tStart, tEnd),
         headcount: headcount,
         org: val("org").trim(),
         course: val("course").trim(),
         memo: val("memo").trim()
       }
     };
+  }
+
+  /* ---------- 수업 시간 선택 UI ---------- */
+  function setCardTime(card, start, end) {
+    var sEl = card.querySelector('[data-field="time_start"]');
+    var eEl = card.querySelector('[data-field="time_end"]');
+    if (!sEl || !eEl) return;
+    // 현재 목록에 없는 시각이면 선택지를 만들어 넣는다.
+    function ensure(sel, t) {
+      if (!t) return;
+      var found = false;
+      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === t) { found = true; break; }
+      if (!found) {
+        var o = document.createElement("option");
+        o.value = t; o.textContent = t;
+        sel.appendChild(o);
+      }
+    }
+    ensure(sEl, start); ensure(eEl, end);
+    sEl.value = start; eEl.value = end;
+  }
+
+  // 카드 머리글(날짜·시간대·수업 시간)과 빠른 선택 버튼 표시를 지금 입력값에 맞춘다.
+  function syncTimeUi(card) {
+    var dateEl = card.querySelector('[data-field="date"]');
+    var slotEl = card.querySelector('[data-field="slot"]');
+    var sEl = card.querySelector('[data-field="time_start"]');
+    var eEl = card.querySelector('[data-field="time_end"]');
+    if (!sEl || !eEl) return;
+    var date = dateEl ? dateEl.value : "";
+    var slot = slotEl ? slotEl.value : "pm";
+    var text = rangeKey(sEl.value, eEl.value);
+    var dateLabel = card.querySelector('[data-date-label]');
+    if (dateLabel) dateLabel.textContent = fmtShort(date);
+    var slotLabel = card.querySelector('[data-slot-label]');
+    if (slotLabel) slotLabel.textContent = slotLabelOf(date, slot);
+    var preview = card.querySelector('[data-time-preview]');
+    if (preview) preview.textContent = text;
+    Array.prototype.forEach.call(card.querySelectorAll('[data-preset]'), function (btn) {
+      var on = btn.getAttribute("data-preset") === text;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
 
   function findBooking(id) {
@@ -440,7 +541,7 @@
     var path = "/api/degital/admin/bookings/" + encodeURIComponent(id);
 
     if (act === "delete") {
-      if (!window.confirm(fmtShort(b.date) + " " + slotLabelOf(b) + " · " + (b.name || "") + " 신청을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.")) return;
+      if (!window.confirm(fmtShort(b.date) + " " + slotLabelOf(b.date, b.slot) + " · " + (b.name || "") + " 신청을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.")) return;
       runAction(card, api(path, "DELETE"), "삭제했습니다.");
       return;
     }
@@ -502,7 +603,47 @@
     });
 
     var list = $("adminList");
-    if (list) list.addEventListener("click", handleListClick);
+    if (list) {
+      list.addEventListener("click", handleListClick);
+      // 자주 쓰는 수업 시간 빠른 선택
+      list.addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-preset]") : null;
+        if (!btn) return;
+        var card = btn.closest(".admin-card");
+        if (!card) return;
+        var tr = parseTimeRange(btn.getAttribute("data-preset"));
+        if (!tr) return;
+        setCardTime(card, tr.start, tr.end);
+        syncTimeUi(card);
+        setMsg("", "");
+      });
+      // 시간대를 바꾸면(직접 고른 시간이 없을 때) 기본 시간도 함께 맞춘다.
+      list.addEventListener("change", function (ev) {
+        var el = ev.target;
+        if (!el || !el.getAttribute) return;
+        var card = el.closest ? el.closest(".admin-card") : null;
+        if (!card) return;
+        var fieldName = el.getAttribute("data-field");
+        if (fieldName === "slot") {
+          var dateEl = card.querySelector('[data-field="date"]');
+          var sEl = card.querySelector('[data-field="time_start"]');
+          var eEl = card.querySelector('[data-field="time_end"]');
+          var prevSlot = card.getAttribute("data-slot") || "";
+          var curKey = sEl && eEl ? rangeKey(sEl.value, eEl.value) : "";
+          var oldDefault = prevSlot ? defaultTimeRange(dateEl ? dateEl.value : "", prevSlot) : null;
+          if (!prevSlot || (oldDefault && curKey === rangeKey(oldDefault.start, oldDefault.end))) {
+            var nd = defaultTimeRange(dateEl ? dateEl.value : "", el.value);
+            setCardTime(card, nd.start, nd.end);
+          }
+          card.setAttribute("data-slot", el.value);
+          syncTimeUi(card);
+        } else if (fieldName === "time_start" || fieldName === "time_end") {
+          syncTimeUi(card);
+        } else if (fieldName === "date") {
+          syncTimeUi(card);
+        }
+      });
+    }
 
     // 새로고침해도 이 탭(sessionStorage) 안에서만 로그인 상태를 이어 간다
     state.token = loadToken();

@@ -19,7 +19,7 @@ https://patrickdfg.github.io/degital/
 | 날짜 선택 | 오늘부터 4주 달력. 날짜 칸에 오전줄(10:00)·오후줄(12:30)을 표시하고, 확정된 자리는 시간 대신 **확정**으로 보임 (화요일 오후·토요일 오전은 늘 확정, 일요일 휴무). **디지털배움터 수업이 확정된 자리만 초록색**, `blockedSlots`·고정 불가 시간은 **회색** 배지 |
 | 시간 선택 | 오전·오후 두 버튼만(회당 2시간 고정). 빈 시간은 [오전 선택]·[오후 선택], 확정된 시간은 **[확정]**으로 비활성(수업 확정은 초록 칩, 다른 일정·고정 불가는 회색 칩). 누르면 바로 신청서로 이동 |
 | 확정 일정 | `config.js`의 `confirmedBookings`와 `GET https://codemaru.kr/api/degital/schedule`(D1 확정 일정, `date`·`slot`·`status`만)을 합쳐 달력 칸·시간 선택·하단 요약에 실시간 반영 (겹치는 일정은 중복 표시하지 않음). 관리자가 확정/취소하면 즉시 달력에 반영 |
-| 관리자 | 상단 헤더의 **관리자** 버튼 → 원장님 Google 계정 로그인(Google Identity Services) → 예약 관리 패널. 상태 필터(전체·대기·확정·취소), 신청 내용(신청자·연락처·날짜·시간대·인원·기관·과정·메모) 편집 후 **[수정 저장]**, **[확정(완료)]**·**[대기]**·**[취소]**·**[삭제]**. 로그아웃 상태에서는 신청 내역·개인정보를 불러오지 않음 |
+| 관리자 | 상단 헤더의 **관리자** 버튼 → 원장님 Google 계정 로그인(Google Identity Services) → 예약 관리 패널. 상태 필터(전체·대기·확정·취소), 신청 내용(신청자·연락처·날짜·시간대·**수업 시간**·인원·기관·과정·메모) 편집 후 **[수정 저장]**, **[확정(완료)]**·**[대기]**·**[취소]**·**[삭제]**. **수업 시간**은 빠른 선택(10:00~12:00, 12:30~14:30, 13:00~15:00 등)이나 30분 단위 시작·종료 시각으로 고르며, 카드 머리글과 저장(`time_range`)에 그대로 반영되고 `[확정(완료)]`에도 함께 저장됨. 로그아웃 상태에서는 신청 내역·개인정보를 불러오지 않음 |
 | 예약 신청 | `POST https://codemaru.kr/api/degital/bookings`로 예약 DB(D1)에 `pending` 저장 + FormSubmit으로 담당자 메일(`egibynote105g@gmail.com`) 알림을 함께 발송. `_subject`는 `[디지털배움터 예약] 12/16(수) 오전 10:00 ~ 12:00 - 홍길동` 형식 |
 | 신청 항목 | 수업 날짜·시간(자동), 성함, 연락처, 인원(**직접 입력**, 1명~), **희망 수업 장소(문경 내 기관·주소)**, **희망 내용·시간 변경 요청·메모**(희망 과정과 수업 시간 변경 요청을 함께 적을 수 있음) |
 | 완료 화면 | 신청 요약 + **Google 캘린더에 추가**(원클릭 URL) + **.ics 내려받기** |
@@ -104,6 +104,7 @@ api: {
 - 예약 신청은 `POST https://codemaru.kr/api/degital/bookings`로 D1 `degital_bookings`에 `pending`으로 저장되고, 동시에 기존 FormSubmit 메일도 발송됩니다.
 - 달력은 `GET https://codemaru.kr/api/degital/schedule`에서 확정(`confirmed`) 일정의 `date`·`slot`·`status`만 받아 실시간으로 마감 표시합니다(개인정보 없음).
 - 관리자 패널은 `GET/PATCH/DELETE https://codemaru.kr/api/degital/admin/bookings...`를 `Authorization: Bearer <Google ID token>`으로 호출합니다. 허용 계정은 Worker 의 관리자 목록(`egibynote105g@gmail.com` + `HQ_EMAILS` + `DEGITAL_ADMIN_EMAILS`)으로 제한됩니다.
+- 예약마다 `time_range`(예: `10:00 ~ 12:00`)를 저장합니다. 기본값은 오전 `10:00 ~ 12:00`, 오후 `12:30 ~ 14:30`(12/21 이연수 건은 `13:00 ~ 15:00`)이고, 관리자 카드에서 직접 바꿔 저장할 수 있습니다.
 - CORS 는 `/api/degital/*` 에 한해 `https://codingai.kr`, `https://patrickdfg.github.io` 만 허용됩니다. Google OAuth 웹 클라이언트의 승인된 JavaScript 원본에도 두 주소가 등록되어 있어야 합니다.
 
 ## FormSubmit 접수

@@ -1037,6 +1037,21 @@ body.is-locked { overflow: hidden; }
 .admin-input-suffix { display: flex; align-items: center; gap: 6px; }
 .admin-input-suffix input { flex: 1 1 auto; }
 .admin-input-suffix span { font-size: 13.5px; font-weight: 700; color: var(--muted); flex: 0 0 auto; }
+.admin-time-field { gap: 6px; }
+.admin-time-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-time-preset {
+  appearance: none; border: 1px solid var(--line-strong); background: #fff; color: var(--navy);
+  font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+  min-height: 36px; cursor: pointer; white-space: nowrap;
+}
+.admin-time-preset:hover { background: var(--blue-soft); border-color: #c9d9f7; }
+.admin-time-preset.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.admin-time-selects { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-time-selects select {
+  width: auto; flex: 0 1 auto; min-width: 108px; font-size: 15px; font-weight: 800;
+  text-align: center; padding-left: 8px; padding-right: 8px;
+}
+.admin-time-sep { font-size: 15px; font-weight: 800; color: var(--muted); flex: 0 0 auto; }
 .admin-card-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
 .admin-card-actions .btn { min-height: 40px; }
 .admin-act-del { margin-left: auto; }
@@ -1054,6 +1069,8 @@ body.is-locked { overflow: hidden; }
   .admin-card { padding: 14px 13px 12px; }
   .admin-card-actions .btn { flex: 1 1 auto; }
   .admin-act-del { margin-left: 0; }
+  .admin-time-selects { flex-wrap: nowrap; }
+  .admin-time-selects select { flex: 1 1 0; min-width: 0; }
 }
 
 @media (max-width: 420px) {
