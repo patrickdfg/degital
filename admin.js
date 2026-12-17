@@ -664,6 +664,19 @@
     if (box && !opts.item && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  // 달을 바꾸면 그 달밖의 날짜 상세는 닫는다.
+  function setMonth(m) {
+    state.month = startOfMonth(m);
+    if (state.day && state.day.slice(0, 7) !== keyOfMonth(state.month)) {
+      state.day = null;
+      state.newDay = false;
+      state.focusId = null;
+    }
+    setMsg("", "");
+    renderCalendar();
+    renderDay();
+  }
+
   function renderViews() {
     var isCal = state.view === "calendar";
     var modal = $("adminModal");
@@ -967,24 +980,20 @@
     // 달력 월 이동
     var calPrev = $("adminCalPrev");
     if (calPrev) calPrev.addEventListener("click", function () {
-      state.month = addMonths(state.month || startOfMonth(new Date()), -1);
-      renderCalendar();
+      setMonth(addMonths(state.month || startOfMonth(new Date()), -1));
     });
     var calNext = $("adminCalNext");
     if (calNext) calNext.addEventListener("click", function () {
-      state.month = addMonths(state.month || startOfMonth(new Date()), 1);
-      renderCalendar();
+      setMonth(addMonths(state.month || startOfMonth(new Date()), 1));
     });
     var calToday = $("adminCalToday");
     if (calToday) calToday.addEventListener("click", function () {
-      state.month = startOfMonth(new Date());
-      renderCalendar();
+      setMonth(new Date());
     });
     var calJump = $("adminCalJump");
     if (calJump) calJump.addEventListener("change", function () {
       if (!calJump.value) return;
-      state.month = monthOf(calJump.value + "-01");
-      renderCalendar();
+      setMonth(monthOf(calJump.value + "-01"));
     });
     var addNew = $("adminAddNew");
     if (addNew) addNew.addEventListener("click", function () {
