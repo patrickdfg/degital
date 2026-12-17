@@ -1008,7 +1008,9 @@
         var dayEl = t.closest("[data-day]");
         if (dayEl) {
           var itemEl = t.closest("[data-item]");
-          openDay(dayEl.getAttribute("data-day"), itemEl ? { item: itemEl.getAttribute("data-item") } : { new: false });
+          var dk = dayEl.getAttribute("data-day");
+          // 건을 누르면 그 건을, 날짜 칸을 누르면 그날 상세를 연다. 빈 날짜면 새 일정 입력이 바로 열린다.
+          openDay(dk, itemEl ? { item: itemEl.getAttribute("data-item") } : {});
           return;
         }
 
