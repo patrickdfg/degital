@@ -17,10 +17,20 @@ window.SITE_CONFIG = {
     fallbackPlace: "문경 지역 (협의)",
   },
 
-  /* 예약 신청서 접수 (FormSubmit) */
+  /* 새 예약 접수 알림 — 받는 이메일은 이 한 곳만 바꾸면 됩니다.
+     접수되면 이 주소로 FormSubmit 접수 메일이 즉시 가고,
+     Cloudflare Worker(codemaru-platform)에 텔레그램 봇 시크릿(TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID)이
+     설정돼 있으면 텔레그램으로도 알림이 옵니다.
+     ※ 텔레그램 봇 토큰은 브라우저로 내려가는 이 파일(프론트엔드 JS)에 절대 넣지 않습니다. */
+  notify: {
+    email: "egibynote105g@gmail.com",
+  },
+
+  /* 예약 신청서 접수 (FormSubmit)
+     endpoint·fallbackEmail 을 비워 두면 notify.email 로 주소를 자동으로 맞춥니다. */
   form: {
-    endpoint: "https://formsubmit.co/ajax/egibynote105g@gmail.com",
-    fallbackEmail: "egibynote105g@gmail.com",
+    endpoint: "",
+    fallbackEmail: "",
     subjectPrefix: "[디지털배움터 예약]",
   },
 
@@ -37,8 +47,10 @@ window.SITE_CONFIG = {
      응답 형식: { "booked": [ { "date": "2026-12-17", "count": 4, "capacity": 4 } ] } */
   appsScriptUrl: "",
 
-  /* 예약 가능 기간(오늘부터 몇 주) · 회당 수업 시간(분, 2시간 고정) · 최대 인원 */
+  /* 예약 가능 기간(오늘부터 몇 주) · 최소 며칠 전 신청(오늘+3일부터 예약 가능 — 한국 시간 기준)
+     · 회당 수업 시간(분, 2시간 고정) · 최대 인원 */
   bookingWeeks: 4,
+  minBookingDaysAhead: 3,
   slotMinutes: 120,
   maxPeople: 30,
 

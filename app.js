@@ -11,6 +11,41 @@
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
   var MS_DAY = 86400000;
 
+  /* ---------- 한국 시간(Asia/Seoul) 기준 오늘 ---------- */
+  // 날짜 제한(최소 3일 전 신청)은 기기 시간대와 상관없이 항상 한국 시간으로 센다.
+  function kstToday() {
+    try {
+      var p = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date()).split("-");
+      return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    } catch (e) {
+      return startOfDay(new Date());
+    }
+  }
+  function kstNowMins() {
+    try {
+      var p = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).format(new Date()).split(":");
+      return Number(p[0]) * 60 + Number(p[1]);
+    } catch (e) {
+      return nowMins();
+    }
+  }
+  // 최소 며칠 전에 신청해야 하는지 — config.js 의 minBookingDaysAhead (기본 3일)
+  function minDaysAhead() {
+    var n = Number(cfg.minBookingDaysAhead);
+    return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+  function earliestBookable(today) {
+    return addDays(today || state.today, minDaysAhead());
+  }
+  function bookingOpenFromKey() { return keyOf(earliestBookable()); }
+  function tooSoonMessage() {
+    return "최소 " + minDaysAhead() + "일 전까지 신청할 수 있습니다. " + fmtShort(bookingOpenFromKey()) + "부터 신청할 수 있어요.";
+  }
+
   /* ---------- 작은 도우미 ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -62,13 +97,15 @@
 
   /* ---------- 상태 ---------- */
   var state = {
-    today: startOfDay(new Date()),
+    today: kstToday(),
     gridStart: null,
     gridDays: [],
     selectedDate: null,      // YYYY-MM-DD
     selectedStart: null,     // "16:00"
-    confirmed: [],           // [{date,start,end,place,note}]
+    confirmed: [],           // [{date,start,end,place,note}] — 수업 확정(confirmed)
     confirmedByDate: {},
+    reserved: [],            // [{date,start,end}] — 신청 접수(pending)로 잡힌 '예약' 자리(개인정보 없음)
+    reservedByDate: {},
     blockedByDate: {}        // 개인/외부 일정으로 잠근 날짜·시간 (이름은 표시하지 않음)
   };
 
@@ -82,6 +119,8 @@
     list.forEach(function (b) {
       (state.confirmedByDate[b.date] = state.confirmedByDate[b.date] || []).push(b);
     });
+    state.reserved = [];
+    state.reservedByDate = {};
 
     state.blockedByDate = {};
     (cfg.blockedSlots || []).forEach(function (b) {
@@ -129,7 +168,8 @@
   }
 
   function applyRemoteSchedule(rows) {
-    // 설정 파일의 확정 일정 + 서버 D1 의 확정 일정을 겹치지 않게 합친다
+    // 설정 파일의 확정 일정 + 서버 D1 의 확정 일정을 겹치지 않게 합치고,
+    // 대기(pending) 중인 신청은 공개 달력에 '예약'으로 잡아 둔다.
     var list = (cfg.confirmedBookings || []).map(function (b) {
       return {
         date: b.date, start: b.start, end: b.end, place: b.place || "",
@@ -138,20 +178,25 @@
     });
     var byKey = {};
     list.forEach(function (b) { byKey[b.date + "|" + b.start] = b; });
+    var reserved = [];
 
     (rows || []).forEach(function (r) {
-      if (!r || r.status !== "confirmed") return;
+      if (!r) return;
       if (typeof r.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return;
       var s = slotFor(r.date, r.slot);
       if (!s) return;
       var k = r.date + "|" + s.start;
-      if (byKey[k]) return;  // 이미 알고 있는 확정 일정(표시 내용이 더 자세함)
-      var b = {
-        date: r.date, start: s.start, end: s.end, slotLabel: s.label,
-        place: "", note: "예약 확정", staticEntry: false
-      };
-      list.push(b);
-      byKey[k] = b;
+      if (r.status === "confirmed") {
+        if (byKey[k]) return;  // 이미 알고 있는 확정 일정(표시 내용이 더 자세함)
+        var b = {
+          date: r.date, start: s.start, end: s.end, slotLabel: s.label,
+          place: "", note: "예약 확정", staticEntry: false
+        };
+        list.push(b);
+        byKey[k] = b;
+      } else if (r.status === "pending") {
+        reserved.push({ date: r.date, start: s.start, end: s.end, slotLabel: s.label });
+      }
     });
 
     list.sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); });
@@ -161,7 +206,14 @@
       (state.confirmedByDate[b.date] = state.confirmedByDate[b.date] || []).push(b);
     });
 
-    // 골라 둔 시간이 확정되어 마감됐으면 선택을 풀어 준다
+    // 확정된 자리는 '확정'으로만 보이게 하고, 나머지 대기 신청만 '예약'으로 잡는다.
+    state.reserved = reserved.filter(function (b) { return !byKey[b.date + "|" + b.start]; });
+    state.reservedByDate = {};
+    state.reserved.forEach(function (b) {
+      (state.reservedByDate[b.date] = state.reservedByDate[b.date] || []).push(b);
+    });
+
+    // 골라 둔 시간이 확정·예약되어 마감됐으면 선택을 풀어 준다
     if (state.selectedDate && state.selectedStart) {
       var sel = slotByStart(state.selectedDate, state.selectedStart);
       if (!sel || slotState(state.selectedDate, sel) !== "open") {
@@ -170,7 +222,7 @@
         if (panel) panel.hidden = true;
         $("#dateLabel").value = "";
         $("#timeSlot").value = "";
-        $("#calendarHint").textContent = fmtShort(state.selectedDate) + " 선택한 시간이 마감되었습니다. 다른 시간을 골라 주세요.";
+        $("#calendarHint").textContent = fmtShort(state.selectedDate) + " 선택한 시간이 예약·확정되었습니다. 다른 시간을 골라 주세요.";
       }
     }
 
@@ -197,9 +249,13 @@
   window.degitalRefreshSchedule = loadRemoteSchedule; 
 
   /* ---------- 달력 ---------- */
+  function isSoon(d) {
+    return d >= state.today && d < earliestBookable();
+  }
+
   function isBookable(d) {
     if (!dayOf(d.getDay())) return false;
-    if (d < state.today) return false;
+    if (d < earliestBookable()) return false;   // 최소 3일 전부터만 신청할 수 있다
     var k = keyOf(d);
     return daySlots(d.getDay()).some(function (s) { return slotState(k, s) === "open"; });
   }
@@ -216,45 +272,55 @@
     $("#calendarRange").textContent =
       fmtLong(keyOf(start)) + " ~ " + fmtLong(keyOf(last)) + " · " + cfg.bookingWeeks + "주";
 
+    var earliest = earliestBookable();
     var cells = state.gridDays.map(function (d) {
       var k = keyOf(d);
       var day = dayOf(d.getDay());
       var past = d < today;
+      var soon = !past && d < earliest;   // 오늘~최소 일수 전 사이 — 아직 신청할 수 없는 날짜
       var todayCls = d.getTime() === today.getTime() ? " is-today" : "";
       var conf = state.confirmedByDate[k];
+      var res = state.reservedByDate[k];
 
       var classes = "day";
       var inner = '<span class="day-num">' + d.getDate() + "</span>";
       var label = fmtLong(k);
       var disabled = true;
+      var soft = false;   // true 면 disabled 대신 aria-disabled 로 두어, 눌렀을 때 안내를 보여 준다
 
       if (!day) {
         classes += " is-off";
         inner += '<span class="day-slots"><span class="day-slot-row is-closed">휴무</span></span>';
         label += " 휴무";
         disabled = true;
+        soft = true;   // 일요일(휴무)은 눌러서 안내를 볼 수 있게 둔다
       } else {
-        // 날짜 칸: 오전줄(10:00) / 오후줄(12:30) — 확정된 시간은 시간 대신 '확정'
+        // 날짜 칸: 오전줄(10:00) / 오후줄(12:30) — 확정된 시간은 '확정', 신청 접수된 시간은 '예약'
         var rows = day.slots.map(function (s) {
           var st = slotState(k, s);
           // 화요일 오후·토요일 오전은 늘 '확정' 고정
-          var txt = isLocked(st) ? "확정" : s.start;
+          var txt = slotRowText(st, s.start);
           return '<span class="day-slot-row is-' + st + '">' + esc(txt) + "</span>";
         }).join("");
         inner += '<span class="day-slots">' + rows + "</span>";
 
         var desc = day.slots.map(function (s) {
           var st = slotState(k, s);
-          return s.label + " " + (isLocked(st) ? "확정" : s.start);
+          return s.label + " " + slotRowText(st, s.start);
         }).join(", ");
         label += " " + desc;
+        if (res && res.length) classes += " has-reserved";
 
         if (past) {
           classes += " is-past";
           label += " 지난 시간";
+        } else if (soon) {
+          classes += " is-soon";
+          label += " 최소 " + minDaysAhead() + "일 전부터 신청";
+          soft = true;   // 눌렀을 때 "최소 3일 전까지 신청할 수 있습니다" 안내를 보여 준다
         } else if (!isBookable(d) || capacityByDate[k]) {
           classes += " is-full";
-          label += " 예약 마감";
+          label += (res && res.length) ? " 예약 있음" : " 예약 마감";
         } else {
           disabled = false;
           label += " 예약 가능";
@@ -266,7 +332,6 @@
 
       var attrs = ' data-date="' + k + '" aria-label="' + esc(label) + '"';
       if (disabled) {
-        var soft = !day;  // 일요일(휴무)은 눌러서 안내를 볼 수 있게 둡니다.
         return '<button type="button" class="' + classes + '"' + (soft ? ' aria-disabled="true"' : " disabled") + attrs + ">" + inner + "</button>";
       }
       return '<button type="button" class="' + classes + '"' + attrs +
@@ -276,9 +341,54 @@
     $("#calendarGrid").innerHTML = cells.join("");
   }
 
+  /* 최소 일수 전 신청 안내와 달력 아래 상시 안내 문구 */
+  function renderRuleNote() {
+    var el = $("#calendarRule");
+    if (!el) return;
+    var n = minDaysAhead();
+    if (!n) {
+      el.hidden = true;
+      el.textContent = "";
+      return;
+    }
+    el.hidden = false;
+    el.textContent = tooSoonMessage();
+  }
+
+  function showTooSoonHint(k) {
+    var hint = $("#calendarHint");
+    if (!hint) return;
+    hint.textContent = (k ? fmtShort(k) + " 날짜는 " : "") + tooSoonMessage();
+    hint.classList.add("is-error");
+  }
+
+  // 페이지를 오래 열어 둔 사이 자정이 지나 '오늘'이 바뀌면 달력·선택을 다시 맞춘다.
+  function refreshToday() {
+    var t = kstToday();
+    if (t.getTime() === state.today.getTime()) return false;
+    state.today = t;
+    var sel = state.selectedDate ? parseKey(state.selectedDate) : null;
+    if (sel && !isBookable(sel)) {
+      state.selectedDate = null;
+      state.selectedStart = null;
+      var panel = $("#selectedSlot");
+      if (panel) panel.hidden = true;
+      var dl = $("#dateLabel");
+      if (dl) dl.value = "";
+      var ts = $("#timeSlot");
+      if (ts) ts.value = "";
+    }
+    buildCalendar();
+    renderRuleNote();
+    renderTimeSlots();
+    return true;
+  }
+
   function selectDate(k) {
     var d = parseKey(k);
-    if (!dayOf(d.getDay()) || !isBookable(d)) return;
+    if (!dayOf(d.getDay())) return;
+    if (isSoon(d)) { showTooSoonHint(k); return; }
+    if (!isBookable(d)) return;
 
     var sameDate = state.selectedDate === k;
     state.selectedDate = k;
@@ -309,6 +419,13 @@
     });
   }
 
+  /* 신청 접수(pending)로 '예약' 잡힌 시간인지 (개인정보 없이 날짜·시간대만) */
+  function overlapsReserved(dateKey, startM, endM) {
+    return (state.reservedByDate[dateKey] || []).some(function (b) {
+      return startM < mins(b.end) && mins(b.start) < endM;
+    });
+  }
+
   /* 개인·외부 일정이 잡힌 시간인지 (사이트에는 이유를 표시하지 않음) */
   function overlapsBlocked(dateKey, startM, endM) {
     return (state.blockedByDate[dateKey] || []).some(function (b) {
@@ -316,15 +433,18 @@
     });
   }
 
-  /* 슬롯 상태: open(예약 가능) · done(디지털배움터 수업 확정) · blocked(다른 일정으로 확정)
-     · closed(고정 불가 시간) · past(지난 시간). done 만 색 있는 배지를 씁니다. */
+  /* 슬롯 상태: open(예약 가능) · reserved(신청 접수로 '예약' 잡힘) · done(디지털배움터 수업 확정)
+     · blocked(다른 일정으로 확정) · closed(고정 불가 시간) · past(지난 시간) · soon(신청 기간 전).
+     done(수업 확정), reserved(예약) 만 색 있는 배지를 씁니다. */
   function slotState(dateKey, slot) {
     if (overlapsConfirmed(dateKey, mins(slot.start), mins(slot.end))) return "done";
+    if (overlapsReserved(dateKey, mins(slot.start), mins(slot.end))) return "reserved";
     if (overlapsBlocked(dateKey, mins(slot.start), mins(slot.end))) return "blocked";
     if (slot.closedReason) return "closed";
     var d = parseKey(dateKey);
     if (d < state.today) return "past";
-    if (d.getTime() === state.today.getTime() && mins(slot.start) <= nowMins()) return "past";
+    if (d < earliestBookable()) return "soon";   // 최소 3일 전 신청 제한(아직 신청 기간 전)
+    if (d.getTime() === state.today.getTime() && mins(slot.start) <= kstNowMins()) return "past";
     return "open";
   }
 
@@ -333,9 +453,17 @@
     return st === "done" || st === "blocked" || st === "closed";
   }
 
+  function slotRowText(st, start) {
+    if (st === "reserved") return "예약";
+    if (isLocked(st)) return "확정";
+    return start;
+  }
+
   function stateLabelOf(st, slot) {
     if (isLocked(st)) return "확정";
+    if (st === "reserved") return "예약";
     if (st === "past") return "지난 시간";
+    if (st === "soon") return "신청 기간 전";
     return slot.label + " 선택";
   }
 
@@ -355,12 +483,14 @@
     var k = state.selectedDate;
     var day = dayOf(parseKey(k).getDay());
     var openCount = 0;
+    var reservedCount = 0;
 
     box.innerHTML = '<div class="slot-btn-grid">' + (day ? day.slots.map(function (s) {
       var st = slotState(k, s);
       var cls = "slot-btn is-" + st;
       if (st === "open" && state.selectedStart === s.start) cls += " is-selected";
       if (st === "open") openCount++;
+      if (st === "reserved") reservedCount++;
       return '<button type="button" class="' + cls + '" data-start="' + s.start + '"' +
         ' aria-pressed="' + (st === "open" && state.selectedStart === s.start) + '"' +
         (st !== "open" ? " disabled" : "") + ">" +
@@ -374,7 +504,9 @@
       ? "이 날은 수업이 없습니다."
       : openCount
         ? fmtShort(k) + " · 오전이나 오후를 눌러 선택하세요."
-        : "이 날은 오전·오후 모두 선택할 수 없습니다. 다른 날짜를 골라 주세요.";
+        : reservedCount
+          ? "이 날은 예약된 시간만 있습니다. 다른 날짜를 골라 주세요."
+          : "이 날은 오전·오후 모두 선택할 수 없습니다. 다른 날짜를 골라 주세요.";
   }
 
   function applySelectedTime() {
@@ -647,6 +779,19 @@
       $("#calendarHint").classList.add("is-error");
       scrollToBooking();
       ok = false;
+    } else if (parseKey(state.selectedDate) < earliestBookable(kstToday())) {
+      // 페이지를 열어 둔 사이 날짜가 가까워진 경우까지 제출 직전에 한국 시간 기준으로 다시 확인한다
+      state.selectedDate = null;
+      state.selectedStart = null;
+      var soonPanel = $("#selectedSlot");
+      if (soonPanel) soonPanel.hidden = true;
+      $("#dateLabel").value = "";
+      $("#timeSlot").value = "";
+      refreshToday();
+      setFormStatus(tooSoonMessage(), "error");
+      showTooSoonHint();
+      scrollToBooking();
+      ok = false;
     } else if (!state.selectedStart) {
       setFormStatus("수업 시간을 먼저 선택해 주세요. 달력 아래 시간 버튼에서 고를 수 있습니다.", "error");
       $("#timeslotHint").classList.add("is-error");
@@ -685,6 +830,37 @@
         return { ok: res.ok, status: res.status, data: data || {} };
       });
     });
+  }
+
+  /* ---------- 새 접수 알림 (이메일 — FormSubmit) ---------- */
+  // 받는 메일은 config.js 의 notify.email 한 곳에서 정한다. (텔레그램 알림은 Worker 의 시크릿으로만 보냄)
+  function notifyEmail() {
+    return String((cfg.notify && cfg.notify.email) || (cfg.form && cfg.form.fallbackEmail) || "").trim();
+  }
+  function formEndpoint() {
+    var custom = cfg.form && cfg.form.endpoint ? String(cfg.form.endpoint).trim() : "";
+    if (custom) return custom;
+    var email = notifyEmail();
+    return email ? "https://formsubmit.co/ajax/" + email : "";
+  }
+
+  // FormSubmit 접수 메일 — 실패하면 잠시 뒤 한 번만 다시 보낸다(일시적 네트워크 오류 대비)
+  function sendNotifyMail(endpoint, payload) {
+    function once() {
+      return postJson(endpoint, payload).then(function (res) {
+        var success = String(res.data && res.data.success).toLowerCase() === "true";
+        if (success) return { ok: true };
+        var msg = String((res.data && (res.data.message || res.data.error)) || "");
+        return { ok: false, activation: /activat/i.test(msg), message: msg || "failed" };
+      });
+    }
+    return once().catch(function () { return { ok: false, activation: false, message: "failed" }; })
+      .then(function (first) {
+        if (first.ok || first.activation) return first;   // 인증 안내면 재시도해도 같다
+        return new Promise(function (resolve) { setTimeout(resolve, 900); })
+          .then(once)
+          .catch(function () { return first; });
+      });
   }
 
   // 오래 응답이 없는 요청은 화면이 계속 기다리지 않게 시간을 정해 둔다 (요청 자체는 백그라운드에서 계속 진행)
@@ -760,17 +936,13 @@
         }).catch(function () { return { ok: false, status: 0, data: {} }; })
       : Promise.resolve({ ok: false, status: 0, data: {} });
 
-    var mailRequest = withTimeout(
-      postJson(cfg.form.endpoint, payload)
-        .then(function (res) {
-          var success = String(res.data && res.data.success).toLowerCase() === "true";
-          if (success) return { ok: true };
-          var msg = String((res.data && (res.data.message || res.data.error)) || "");
-          return { ok: false, activation: /activat/i.test(msg), message: msg || "failed" };
-        })
-        .catch(function () { return { ok: false, activation: false, message: "failed" }; }),
-      8000, { ok: false, timeout: true, activation: false }
-    );
+    var endpoint = formEndpoint();
+    var mailRequest = endpoint
+      ? withTimeout(
+          sendNotifyMail(endpoint, payload),
+          8000, { ok: false, timeout: true, activation: false }
+        )
+      : Promise.resolve({ ok: false, activation: false, message: "no-endpoint" });
 
     Promise.all([dbRequest, mailRequest])
       .then(function (results) {
@@ -792,6 +964,7 @@
           renderMy();
           showDone(record);
           setFormStatus("접수되었습니다. 확인 후 연락드립니다.", "ok");
+          if (db.ok) loadRemoteSchedule();   // 방금 넣은 신청 자리를 달력에 '예약'으로 바로 보이게
 
           $("#place").value = "";
           $("#memo").value = "";
@@ -800,11 +973,11 @@
         }
 
         var isActivation = !!mail.activation;
-        var mailTo = cfg.form.fallbackEmail;
+        var mailTo = notifyEmail();
         var subject = payload._subject;
         var body = Object.keys(payload).filter(function (k) { return k.charAt(0) !== "_"; })
           .map(function (k) { return k + ": " + payload[k]; }).join("\n");
-        var mailto = "mailto:" + mailTo + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        var mailto = mailTo ? "mailto:" + mailTo + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body) : "";
 
         setFormStatus(
           (isActivation
@@ -814,11 +987,13 @@
           "error"
         );
         var el = $("#formStatus");
-        var a = document.createElement("a");
-        a.href = mailto;
-        a.className = "inline-link";
-        a.textContent = "메일로 보내기";
-        el.appendChild(a);
+        if (mailto) {
+          var a = document.createElement("a");
+          a.href = mailto;
+          a.className = "inline-link";
+          a.textContent = "메일로 보내기";
+          el.appendChild(a);
+        }
       })
       .then(function () {
         btn.disabled = false;
@@ -902,6 +1077,12 @@
         $("#calendarHint").classList.add("is-error");
         return;
       }
+      if (cell.classList.contains("is-soon")) {
+        // 최소 3일 전 신청 제한 안내 (오늘~3일 전 날짜)
+        refreshToday();
+        showTooSoonHint(cell.getAttribute("data-date"));
+        return;
+      }
       if (cell.disabled) return;
       selectDate(cell.getAttribute("data-date"));
     });
@@ -954,6 +1135,7 @@
   function init() {
     initConfirmed();
     buildCalendar();
+    renderRuleNote();
     renderConfirmed();
     renderMy();
     renderTimeSlots();
@@ -961,15 +1143,19 @@
     syncAvailability();
     loadRemoteSchedule();   // D1 의 확정 일정을 불러와 달력에 실시간 반영
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) loadRemoteSchedule();
+      if (!document.hidden) {
+        refreshToday();   // 자정이 지나 '오늘'이 바뀌었을 수 있다
+        loadRemoteSchedule();
+      }
     });
 
     // URL에 날짜가 있으면 바로 선택 (?date=2026-12-17)
     var m = location.search.match(/[?&]date=(\d{4}-\d{2}-\d{2})/);
     if (m) {
       var d = parseKey(m[1]);
-      if (state.gridDays.some(function (x) { return keyOf(x) === m[1]; }) && isBookable(d)) {
-        selectDate(m[1]);
+      if (state.gridDays.some(function (x) { return keyOf(x) === m[1]; })) {
+        if (isSoon(d)) showTooSoonHint(m[1]);
+        else if (isBookable(d)) selectDate(m[1]);
       }
     }
   }
