@@ -11,7 +11,8 @@
   var clientId = cfg.api && cfg.api.googleClientId ? String(cfg.api.googleClientId) : "";
   var TOKEN_KEY = "degital.adminToken";
 
-  var STATUS_LABEL = { pending: "대기", confirmed: "확정", cancelled: "취소" };
+  // 상태 흐름: 신청(pending, 접수) → 확정(confirmed) — 공개 달력에는 pending 이 '예약'으로 보입니다.
+  var STATUS_LABEL = { pending: "신청", confirmed: "확정", cancelled: "취소" };
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
   // 자주 쓰는 수업 시간 빠른 선택 (두 번 탭으로 고르기)
   var TIME_PRESETS = [
@@ -416,8 +417,8 @@
       field("메모", '<textarea data-field="memo" rows="2" maxlength="500">' + esc(b.memo) + "</textarea>") +
       '<div class="admin-card-actions">' +
         '<button type="button" class="btn btn-outline btn-sm admin-act" data-act="save">수정 저장</button>' +
-        '<button type="button" class="btn btn-primary btn-sm admin-act" data-act="confirm"' + (status === "confirmed" ? " disabled" : "") + '>확정(완료)</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm admin-act" data-act="pending"' + (status === "pending" ? " disabled" : "") + '>대기</button>' +
+        '<button type="button" class="btn btn-primary btn-sm admin-act" data-act="confirm"' + (status === "confirmed" ? " disabled" : "") + '>확정</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm admin-act" data-act="pending"' + (status === "pending" ? " disabled" : "") + '>신청</button>' +
         '<button type="button" class="btn btn-ghost btn-sm admin-act" data-act="cancel"' + (status === "cancelled" ? " disabled" : "") + '>취소</button>' +
         '<button type="button" class="btn btn-ghost btn-sm btn-danger admin-act admin-act-del" data-act="delete">삭제</button>' +
       "</div>" +
@@ -497,7 +498,7 @@
     $("adminCalTitle").textContent = monthTitle(m);
     var mc = monthCounts(byDate, mk);
     $("adminCalSum").textContent = mc.total
-      ? ("확정 " + mc.confirmed + " · 예약 " + mc.pending + (mc.cancelled ? " · 취소 " + mc.cancelled : ""))
+      ? ("신청 " + mc.pending + " · 확정 " + mc.confirmed + (mc.cancelled ? " · 취소 " + mc.cancelled : ""))
       : "일정 없음";
     renderMonthJump(byDate);
 
@@ -526,7 +527,7 @@
       var label = (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WD[d.getDay()] + ")";
       if (items.length) {
         label += " " + items.map(function (b) {
-          var status = STATUS_LABEL[b.status] || "대기";
+          var status = STATUS_LABEL[b.status] || "신청";
           return bookingTimeRange(b).start + " " + (String(b.org || "").trim() || String(b.name || "").trim()) + " " + status;
         }).join(", ");
       } else {
@@ -579,7 +580,7 @@
         field("시간대", '<select data-field="slot">' + opts + "</select>") +
         field("인원", '<span class="admin-input-suffix"><input type="number" data-field="headcount" min="1" max="100" step="1" inputmode="numeric" value="1"><span>명</span></span>') +
         field("기관", '<input type="text" data-field="org" maxlength="100" placeholder="예: ○○경로당">') +
-        field("상태", '<select data-field="status"><option value="pending" selected>예약(대기)</option><option value="confirmed">확정</option></select>') +
+        field("상태", '<select data-field="status"><option value="pending" selected>신청 (달력에 예약으로 표시)</option><option value="confirmed">확정</option></select>') +
       "</div>" +
       '<div class="admin-field admin-time-field">' +
         '<span class="admin-field-label">수업 시간</span>' +
@@ -622,7 +623,7 @@
     var c = { pending: 0, confirmed: 0, cancelled: 0 };
     all.forEach(function (b) { if (c[b.status] !== undefined) c[b.status]++; });
     $("adminDaySub").textContent = all.length
-      ? ("확정 " + c.confirmed + " · 예약 " + c.pending + (c.cancelled ? " · 취소 " + c.cancelled : "") + (state.filter !== "all" ? " (" + STATUS_LABEL[state.filter] + "만 보는 중)" : ""))
+      ? ("신청 " + c.pending + " · 확정 " + c.confirmed + (c.cancelled ? " · 취소 " + c.cancelled : "") + (state.filter !== "all" ? " (" + STATUS_LABEL[state.filter] + "만 보는 중)" : ""))
       : "등록된 일정이 없습니다";
 
     var html = "";
@@ -851,12 +852,12 @@
       if (edit.error) { setMsg(edit.error, "error"); return; }
       var body = edit.value;
       if (act === "confirm") body.status = "confirmed";
-      runAction(card, api(path, "PATCH", body), act === "confirm" ? "확정(완료)했습니다. 달력에 바로 반영됩니다." : "수정 저장했습니다.");
+      runAction(card, api(path, "PATCH", body), act === "confirm" ? "확정했습니다. 달력에 바로 반영됩니다." : "수정 저장했습니다.");
       return;
     }
     if (act === "pending" || act === "cancel") {
       var status = act === "pending" ? "pending" : "cancelled";
-      runAction(card, api(path, "PATCH", { status: status }), act === "pending" ? "대기로 되돌렸습니다." : "취소했습니다.");
+      runAction(card, api(path, "PATCH", { status: status }), act === "pending" ? "신청으로 되돌렸습니다." : "취소했습니다.");
     }
   }
 
@@ -901,13 +902,13 @@
         setMsg("일정을 추가했습니다.", "ok");
         return loadBookings().then(function () { renderViews(); });
       }
-      // 새 일정은 대기 상태로 들어가므로, 고른 수업 시간·상태를 바로 저장한다.
+      // 새 일정은 신청 상태로 들어가므로, 고른 수업 시간·상태를 바로 저장한다.
       var extra = { time_range: v.time_range };
       if (status === "confirmed") extra.status = "confirmed";
       return api("/api/degital/admin/bookings/" + encodeURIComponent(id), "PATCH", extra).then(function (patch) {
         state.busy = false;
         if (patch.status === 409) {
-          setMsg("같은 날짜·시간에 확정된 예약이 있어 대기 상태로 추가했습니다.", "");
+          setMsg("같은 날짜·시간에 확정된 예약이 있어 신청 상태로 추가했습니다.", "");
         } else if (!patch.ok) {
           setMsg((patch.data && patch.data.error) || "일정은 추가했지만 수업 시간 저장에 실패했습니다. 새로고침 후 수정해 주세요.", "error");
         } else {

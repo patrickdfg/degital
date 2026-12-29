@@ -232,6 +232,16 @@ ul { padding: 0; list-style: none; }
 .page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--navy); }
 .page-desc { margin-top: 8px; max-width: 660px; color: var(--muted); font-size: 14.5px; line-height: 1.65; word-break: keep-all; }
 .page-desc strong { color: var(--blue-dark); font-weight: 800; }
+/* 신청 → 예약 → 확정 흐름 */
+.flow-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; padding: 0; list-style: none; }
+.flow-steps li { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; color: var(--muted); }
+.flow-steps li + li { position: relative; margin-left: 14px; }
+.flow-steps li + li::before { content: "→"; position: absolute; left: -16px; color: #a7b4c4; font-weight: 800; }
+.flow-steps b { color: var(--navy); font-weight: 800; font-size: 13px; }
+.flow-steps li:nth-child(2) { border-color: #f0c894; background: #fffaf3; }
+.flow-steps li:nth-child(2) b { color: var(--amber); }
+.flow-steps li:nth-child(3) { border-color: #bfe6de; background: #f6fdfb; }
+.flow-steps li:nth-child(3) b { color: var(--teal); }
 
 .section-compact { padding-top: 30px; }
 .compact-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -309,10 +319,11 @@ ul { padding: 0; list-style: none; }
 .calendar-range { font-size: 15px; font-weight: 700; color: var(--navy); }
 .calendar-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-.dot-available, .dot-confirmed, .dot-blocked, .dot-off {
+.dot-available, .dot-reserved, .dot-confirmed, .dot-blocked, .dot-off {
   width: 9px; height: 9px; border-radius: 50%; display: inline-block;
 }
 .dot-available { background: var(--blue); }
+.dot-reserved { background: var(--amber); }
 .dot-confirmed { background: var(--teal); }
 .dot-blocked { background: #cbd5e1; }
 .dot-off { background: #eef1f6; border: 1px solid #cbd5e1; }
@@ -343,9 +354,11 @@ ul { padding: 0; list-style: none; }
   background: #eef4ff; border-radius: 6px; padding: 2px 0;
 }
 .day-slot-row.is-done { background: var(--teal); color: #fff; }
+.day-slot-row.is-reserved { background: var(--amber); color: #fff; }
 .day-slot-row.is-blocked,
 .day-slot-row.is-closed { background: #e6eaf1; color: #6b788a; }
 .day-slot-row.is-past { background: #f4f6fa; color: #b7c1cf; font-weight: 600; }
+.day-slot-row.is-soon { background: #f4f6fa; color: #b7c1cf; font-weight: 600; }
 
 .day:hover:not(:disabled):not(.is-selected) { border-color: #a9c5f5; background: #f8fbff; }
 .day.is-today { border-color: #93b6f0; box-shadow: inset 0 0 0 1px #93b6f0; }
@@ -355,20 +368,26 @@ ul { padding: 0; list-style: none; }
 .day.is-off { background: #f8f9fc; cursor: not-allowed; }
 .day.is-full { background: #fbfcfe; }
 .day.is-full .day-num { color: #b3becc; }
+.day.is-soon { background: #fbfcfe; cursor: not-allowed; }
+.day.is-soon .day-num { color: #b3becc; }
+.day.is-soon:hover:not(.is-selected) { border-color: var(--line); background: #fbfcfe; }
 .day:disabled { cursor: default; }
 
 .day.has-confirmed { background: #f6fdfb; border-color: #bfe6de; }
+.day.has-reserved { background: #fffaf3; border-color: #f0c894; }
 .day.is-selected {
   background: var(--blue); border-color: var(--blue); box-shadow: 0 8px 18px rgba(29, 78, 216, .28);
 }
 .day.is-selected .day-num { color: #fff; }
 .day.is-selected .day-slot-row { background: rgba(255, 255, 255, .22); color: #fff; }
 .day.is-selected .day-slot-row.is-done { background: #fff; color: var(--teal); }
+.day.is-selected .day-slot-row.is-reserved { background: #fff; color: var(--amber); }
 .day.is-selected .day-slot-row.is-blocked,
 .day.is-selected .day-slot-row.is-closed { background: transparent; color: #dbe8ff; }
 
 .calendar-hint { margin-top: 14px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
 .calendar-hint.is-error { color: var(--red); }
+.calendar-rule { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--blue-dark); }
 
 /* ---------- 신청서 ---------- */
 .form-panel { display: flex; flex-direction: column; gap: 14px; }
@@ -447,19 +466,26 @@ ul { padding: 0; list-style: none; }
 .slot-btn.is-selected { border-color: var(--blue); background: var(--blue); box-shadow: 0 8px 18px rgba(29, 78, 216, .25); }
 .slot-btn.is-selected .slot-btn-label, .slot-btn.is-selected .slot-btn-time { color: #fff; }
 .slot-btn.is-selected .slot-btn-state { background: #fff; color: var(--blue-dark); }
-.slot-btn.is-done, .slot-btn.is-blocked, .slot-btn.is-closed, .slot-btn.is-past {
+.slot-btn.is-done, .slot-btn.is-blocked, .slot-btn.is-closed, .slot-btn.is-past, .slot-btn.is-soon {
   background: #f5f6f8; border-style: dashed; border-color: #d7dde6; cursor: not-allowed;
 }
 .slot-btn.is-done .slot-btn-label, .slot-btn.is-done .slot-btn-time,
 .slot-btn.is-blocked .slot-btn-label, .slot-btn.is-blocked .slot-btn-time,
 .slot-btn.is-closed .slot-btn-label, .slot-btn.is-closed .slot-btn-time,
-.slot-btn.is-past .slot-btn-label, .slot-btn.is-past .slot-btn-time { color: #8d99a8; }
+.slot-btn.is-past .slot-btn-label, .slot-btn.is-past .slot-btn-time,
+.slot-btn.is-soon .slot-btn-label, .slot-btn.is-soon .slot-btn-time { color: #8d99a8; }
 .slot-btn.is-done .slot-btn-time, .slot-btn.is-blocked .slot-btn-time,
-.slot-btn.is-closed .slot-btn-time, .slot-btn.is-past .slot-btn-time { text-decoration: line-through; }
+.slot-btn.is-closed .slot-btn-time, .slot-btn.is-past .slot-btn-time,
+.slot-btn.is-soon .slot-btn-time { text-decoration: line-through; }
 .slot-btn.is-done .slot-btn-state { background: var(--teal-soft); color: var(--teal); }
 .slot-btn.is-blocked .slot-btn-state { background: #e5e9f0; color: #55627a; }
 .slot-btn.is-closed .slot-btn-state { background: #e5e9f0; color: #55627a; }
 .slot-btn.is-past .slot-btn-state { background: #eef1f6; color: var(--muted); }
+.slot-btn.is-soon .slot-btn-state { background: #eef1f6; color: var(--muted); }
+.slot-btn.is-reserved { background: #fffaf3; border-style: solid; border-color: #f0c894; cursor: not-allowed; }
+.slot-btn.is-reserved .slot-btn-label, .slot-btn.is-reserved .slot-btn-time { color: #8a5a1c; }
+.slot-btn.is-reserved .slot-btn-time { text-decoration: none; }
+.slot-btn.is-reserved .slot-btn-state { background: var(--amber); color: #fff; }
 
 @media (max-width: 380px) {
   .slot-btn { padding: 13px 6px; min-height: 96px; }
