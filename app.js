@@ -298,7 +298,7 @@
         // 날짜 칸: 오전줄(10:00) / 오후줄(12:30) — 확정된 시간은 '확정', 신청 접수된 시간은 '예약'
         var rows = day.slots.map(function (s) {
           var st = slotState(k, s);
-          // 화요일 오후·토요일 오전은 늘 '확정' 고정
+          // 화요일 오후·금요일 오후·토요일 오전은 늘 '확정' 고정
           var txt = slotRowText(st, s.start);
           return '<span class="day-slot-row is-' + st + '">' + esc(txt) + "</span>";
         }).join("");
